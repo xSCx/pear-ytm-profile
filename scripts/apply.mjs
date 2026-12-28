@@ -339,7 +339,7 @@ async function main() {
 
     const appliedList = [
       !opts.noEq ? "EQ(串联Parametric+AirPods 4预设)" : null,
-      !opts.noLyricsPatch ? "synced-lyrics(YTMusic IPC+LRCLib繁简)" : null,
+      !opts.noLyricsPatch ? "synced-lyrics(YTMusic IPC+LRCLib繁简+首句定位)" : null,
     ]
       .filter(Boolean)
       .join(" + ");

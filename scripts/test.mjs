@@ -111,6 +111,10 @@ function testAsarPatchOnTempCopy() {
     );
     assert.ok(rendererCode.includes("__ytmEqState"));
     assert.ok(rendererCode.includes("__ytmSyncedLyricsPatch"));
+    assert.ok(rendererCode.includes("initialScrollFix:!0"));
+    assert.ok(rendererCode.includes("duration:c[0].timeInMs"));
+    assert.ok(rendererCode.includes("onResize:__onVListResize"));
+    assert.ok(rendererCode.includes("e<0||t.timeInMs>e"));
     assert.ok(rendererCode.includes("b-ytmbrowseproxy.zvz.be"));
     assert.ok(rendererCode.includes("__t2s"));
     new vm.Script(rendererCode, { filename: "youtube-music.iife.js" });
@@ -123,6 +127,50 @@ function testAsarPatchOnTempCopy() {
   }
 }
 
+function testSyncedLyricsScrollStateMachine() {
+  const classify = (lines, timeMs) =>
+    lines.map((t) =>
+      timeMs < 0 || t.timeInMs > timeMs
+        ? "upcoming"
+        : timeMs - t.timeInMs >= t.duration
+          ? "previous"
+          : "current"
+    );
+  const pickIndex = (statuses) => {
+    const cur = statuses.findIndex((s) => s === "current");
+    if (cur !== -1) return cur;
+    if (statuses.length === 0) return 0;
+    const prev = statuses.lastIndexOf("previous");
+    return prev === -1 ? 0 : prev;
+  };
+
+  // YTMusic lines with fixed intro placeholder duration = lines[1].timeInMs
+  const lines = [
+    { timeInMs: 0, duration: 2980, text: "" },
+    { timeInMs: 2980, duration: 3000, text: "Line 1" },
+    { timeInMs: 6500, duration: 3000, text: "Line 2" }, // intentional 520ms gap at 5980..6500
+  ];
+
+  // Before player ready (-1) -> all upcoming -> index 0
+  assert.equal(pickIndex(classify(lines, -1)), 0);
+  // Exact 0:00 -> intro placeholder is current -> index 0
+  assert.equal(classify(lines, 0)[0], "current");
+  assert.equal(pickIndex(classify(lines, 0)), 0);
+  // Mid-intro (1.5s) -> intro placeholder is current -> index 0
+  assert.equal(pickIndex(classify(lines, 1500)), 0);
+  // Exact boundary (2.98s) -> no dead gap, Line 1 is current -> index 1
+  assert.equal(classify(lines, 2980)[0], "previous");
+  assert.equal(classify(lines, 2980)[1], "current");
+  assert.equal(pickIndex(classify(lines, 2980)), 1);
+  // Gap between Line 1 and Line 2 (6.2s) -> falls back to last previous (1), never stale song index
+  assert.equal(pickIndex(classify(lines, 6200)), 1);
+  // Empty statuses on song fetch -> resets to 0
+  assert.equal(pickIndex([]), 0);
+
+  console.log("[PASS] synced-lyrics 首句状态机与切歌/边界重置单测通过");
+}
+
 testConfigMerge();
+testSyncedLyricsScrollStateMachine();
 testAsarPatchOnTempCopy();
 console.log("ALL TESTS PASSED");

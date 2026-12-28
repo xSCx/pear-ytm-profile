@@ -15,9 +15,10 @@
      - `AirPods 4 · 极致人声（贴耳）`
      - `AirPods 4 · 深夜暖柔（耐听）`
      - `原声直通（等响度对比）`
-2. **滚动歌词双源修复**（`patches/synced-lyrics.mjs`）
-   - **`YTMusic` 原生源**：将 `fetchBrowse` 改走主进程 IPC `net.fetch`（绕开老代理 `ytmbrowseproxy.zvz.be` 对浏览器 CORS `OPTIONS` 预检返回 `HTTP 525` 的问题，自动跟随 `307` 重定向至 `b-ytmbrowseproxy.zvz.be`）。
+2. **滚动歌词双源与首句定位修复**（`patches/synced-lyrics.mjs`）
+   - **`YTMusic` 原生源**：将 `fetchBrowse` 改走主进程 IPC `net.fetch`（绕开老代理 `ytmbrowseproxy.zvz.be` 对浏览器 CORS `OPTIONS` 预检返回 `HTTP 525` 的问题，自动跟随 `307` 重定向至 `b-ytmbrowseproxy.zvz.be`），并将 `00:00.00` 首句占位行的 `duration` 由 `0` 修正为首句时间（避免前奏期间无 `current` 行）。
    - **`LRCLib` 源**：复用内置繁简转换支持繁体/简体歌手与歌名互配（修复 `周杰倫` vs `周杰伦` 相似度 `0.822 <= 0.9` 被误杀），支持括号与合作艺人别名拆分（如 `Jay Chou (周杰倫)`、`feat.`），并在时长窗口内优先非纯音乐的带时间轴歌词。
+   - **打开/切歌首句定位防偏移**：修复 `VList` 尚未完成 `ResizeObserver`（`viewportSize === 0`）时提前 `scrollToIndex(..., { align: 'center' })` 产生正向偏移、切歌或 `0:00` 时旧行索引 `d` 未重置，以及异步加载中文翻译撑高行高导致初始视口漂移的问题；在打开/切歌/切换歌词页时通过异步宏任务 + `onResize` 稳定定位于首句（或当前句居中），用户手动滚动后立即让渡控制权。
 3. **精调滚动歌词主题 CSS**（`profile/synced-lyrics-custom.css`）
    - 优化字号、行高、边距与长行折行，并隐藏顶部 `lyrics-picker` 切换栏。
 4. **插件与偏好配置模板**（`profile/config.template.json`）

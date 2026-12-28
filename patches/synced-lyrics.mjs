@@ -43,13 +43,90 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   ].join("");
   patched = patched.slice(0, lrcIdx) + lrcReplacement + patched.slice(lrcIdx + lrcTarget.length);
 
-  // 3. Expose diagnostic marker when synced-lyrics starts
-  const startTarget = "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),";
+  // 3. Fix YTMusic intro placeholder duration (0 -> first line timeInMs, matching LRCLib)
+  //    Original sets duration:0 on the synthetic 00:00.00 line, so it can never be "current" during the intro,
+  //    causing d (currentLineIndex) to stay stuck on the previous song's line index.
+  const ytmIntroTarget =
+    "c?.length&&c[0].timeInMs>300&&c.unshift({duration:0,text:``,time:`00:00.00`,timeInMs:0,status:`upcoming`})";
+  const ytmIntroIdx = patched.indexOf(ytmIntroTarget);
+  if (ytmIntroIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 synced-lyrics YTMusic 首句占位行注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(ytmIntroTarget, ytmIntroIdx + 1) !== -1) {
+    throw new Error("renderer 中 synced-lyrics YTMusic 首句占位行注入点不唯一");
+  }
+  const ytmIntroReplacement =
+    "c?.length&&c[0].timeInMs>300&&c.unshift({duration:c[0].timeInMs,text:``,time:`00:00.00`,timeInMs:0,status:`upcoming`})";
+  patched =
+    patched.slice(0, ytmIntroIdx) +
+    ytmIntroReplacement +
+    patched.slice(ytmIntroIdx + ytmIntroTarget.length);
+
+  // 4. Fix intermittent initial scroll drift / missed first line on open, tab switch, song change, and async translation resize:
+  //    - Never call scrollToIndex(..., { align: 'center' }) while VList viewportSize === 0 (avoids positive +60/+140px offset before ResizeObserver).
+  //    - Defer scroll sync via setTimeout(..., 0) so VList commits new data.length and flushes _fixScrollJump first (and never stalls when window is occluded/backgrounded unlike rAF).
+  //    - Reset/recompute current line index d cleanly on song change, at 0:00 (t.timeInMs > e), and during gaps without a "current" line.
+  //    - Fix off-by-one max index (lines.length instead of sd(l).length - 1), reset #tab-renderer.scrollTop and PlainLine scrollTop to 0.
+  //    - Re-settle via VList onResize for 1.5s after initial open / lyrics load (e.g. while Google Translate expands line heights),
+  //      cancelled immediately if the user manually scrolls.
+  const vlistTarget =
+    "hNs=()=>{let[e,t]=q(),[n,r]=q(null),i=document.querySelector(kMs.body.tabRenderer),a=0,o=t=>{`clientY`in t&&(a=t.clientY);let{top:r}=i.getBoundingClientRect(),{clientHeight:o}=n(),s=(e()?.scrollOffset??-1)<=o,c=a-r-5<=o;s||c?n().style.setProperty(`--lyrics-picker-top`,`0`):n().style.setProperty(`--lyrics-picker-top`,`-${o}px`)};cd(()=>{let e=document.querySelector(`.synced-lyrics-vlist`);i.addEventListener(`mousemove`,o),e?.addEventListener(`scroll`,o),e?.addEventListener(`scrollend`,o),ld(()=>{i.removeEventListener(`mousemove`,o),e?.removeEventListener(`scroll`,o),e?.removeEventListener(`scrollend`,o)})});let[s,c]=q([{kind:`LoadingKaomoji`}]);id(()=>{let e=Qp();if(!e){c(()=>[{kind:`NotFoundKaomoji`}]);return}let{state:t,data:n,error:r}=e;c(()=>t===`fetching`?[{kind:`LoadingKaomoji`}]:t===`error`?[{kind:`Error`,error:r}]:n?.lines?n.lines.map(e=>({kind:`SyncedLine`,line:e})):n?.lyrics?n.lyrics.split(`\n`).filter(e=>e.trim()).map(e=>({kind:`PlainLine`,line:e})):[{kind:`NotFoundKaomoji`}])});let[l,u]=q([]);id(()=>{let e=pNs(),t=Qp()?.data;if(!t||!t.lines)return u([]);let n=sd(l),r=t.lines.map(t=>t.timeInMs>=e?`upcoming`:e-t.timeInMs>=t.duration?`previous`:`current`);if(n.length!==r.length)return u(r);n.every((e,t)=>e===r[t])||u(r)});let[d,f]=q(0);return id(()=>{let e=l().findIndex(e=>e===`current`);e!==-1&&f(e)}),id(()=>{let t=Qp(),n=d(),r=sd(l).length-1;if(!e()||!t.data?.lines)return;let i=Math.min(n+1,r);e().scrollToIndex(i,{smooth:!0,align:`center`})}),J(Fd,{get when(){return lNs()},get children(){return J(Tde,jd({ref:t,style:{\"scrollbar-width\":`none`},class:`synced-lyrics-vlist`,keepMounted:[0],overscan:4},{get data(){return[fNs,...s()]},children:(t,n)=>{if(t===void 0)return null;switch(t.kind){case`LyricsPicker`:return J(e_e,{setStickRef:r});case`Error`:return J(gge,t);case`LoadingKaomoji`:return J(yge,{});case`NotFoundKaomoji`:return J(xge,{});case`SyncedLine`:return J(iNs,jd(t,{get index(){return n()},get scroller(){return e()},get status(){return l()[n()-1]}}));case`PlainLine`:return J(cNs,t)}}}))}})}";
+  const vlistIdx = patched.indexOf(vlistTarget);
+  if (vlistIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 synced-lyrics hNs 滚动列表注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(vlistTarget, vlistIdx + 1) !== -1) {
+    throw new Error("renderer 中 synced-lyrics hNs 滚动列表注入点不唯一");
+  }
+  const vlistReplacement = [
+    "hNs=()=>{let[e,t]=q(),[n,r]=q(null),i=document.querySelector(kMs.body.tabRenderer),a=0,",
+    "o=t=>{if(!n())return;let __tab=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer);if(!__tab)return;`clientY`in t&&(a=t.clientY);let{top:r}=__tab.getBoundingClientRect(),{clientHeight:o}=n(),s=(e()?.scrollOffset??-1)<=o,c=a-r-5<=o;s||c?n().style.setProperty(`--lyrics-picker-top`,`0`):n().style.setProperty(`--lyrics-picker-top`,`-${o}px`)},",
+    "__lastLines=null,__lastScroller=null,__settleUntil=0,__syncedOnce=!1,__userScrolled=!1,__syncTimer=0,__pendingSmooth=!1,__lastTarget=-1,",
+    "__markUserScroll=()=>{__userScrolled=!0,__settleUntil=0},",
+    "__syncScroll=smooth=>{let scroller=e(),cur=Qp();if(!scroller)return;let tabEl=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer);tabEl&&tabEl.scrollTop&&(tabEl.scrollTop=0);let dom=document.querySelector(`#synced-lyrics-container .synced-lyrics-vlist`),lines=cur?.data?.lines;if(!lines?.length){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0;__lastTarget=0,needZero&&scroller.scrollTo(0);return}let vp=scroller.viewportSize;if(!vp||vp<=0)return;let firstSync=!__syncedOnce;__syncedOnce=!0,firstSync&&(__settleUntil=Date.now()+1500);let lineIdx=d(),vIdx=Math.min(Math.max(lineIdx,0)+1,lines.length),off=scroller.getItemOffset(vIdx),sz=scroller.getItemSize(vIdx),ideal=off+(sz-vp)/2;if(lineIdx<=0||ideal<=0){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0;__lastTarget=0,needZero&&(smooth?scroller.scrollToIndex(0,{smooth:!0,align:`start`}):scroller.scrollTo(0));return}__lastTarget=vIdx,scroller.scrollToIndex(vIdx,{smooth:!!smooth,align:`center`})},",
+    "__scheduleSync=smooth=>{smooth?__syncTimer||(__pendingSmooth=!0):__pendingSmooth=!1;if(__syncTimer)return;__syncTimer=setTimeout(()=>{let useSmooth=__pendingSmooth;__syncTimer=0,__pendingSmooth=!1,__syncScroll(useSmooth)},0)},",
+    "__onVListResize=()=>{__userScrolled||(!__syncedOnce||Date.now()<__settleUntil)&&__scheduleSync(!1)};",
+    "id(()=>{let scroller=e(),tabEl=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer),dom=scroller?document.querySelector(`#synced-lyrics-container .synced-lyrics-vlist`):null;tabEl?.addEventListener(`mousemove`,o),dom?.addEventListener(`scroll`,o),dom?.addEventListener(`scrollend`,o),dom?.addEventListener(`wheel`,__markUserScroll,{passive:!0}),dom?.addEventListener(`touchstart`,__markUserScroll,{passive:!0}),dom?.addEventListener(`pointerdown`,__markUserScroll,{passive:!0}),ld(()=>{tabEl?.removeEventListener(`mousemove`,o),dom?.removeEventListener(`scroll`,o),dom?.removeEventListener(`scrollend`,o),dom?.removeEventListener(`wheel`,__markUserScroll),dom?.removeEventListener(`touchstart`,__markUserScroll),dom?.removeEventListener(`pointerdown`,__markUserScroll)})}),",
+    "ld(()=>{__syncTimer&&clearTimeout(__syncTimer)});",
+    "let[s,c]=q([{kind:`LoadingKaomoji`}]);",
+    "id(()=>{let e=Qp();if(!e){c(()=>[{kind:`NotFoundKaomoji`}]);return}let{state:t,data:n,error:r}=e;c(()=>t===`fetching`?[{kind:`LoadingKaomoji`}]:t===`error`?[{kind:`Error`,error:r}]:n?.lines?n.lines.map(e=>({kind:`SyncedLine`,line:e})):n?.lyrics?n.lyrics.split(`\n`).filter(e=>e.trim()).map(e=>({kind:`PlainLine`,line:e})):[{kind:`NotFoundKaomoji`}])});",
+    "let[l,u]=q([]);",
+    "id(()=>{let e=pNs(),t=Qp()?.data;if(!t||!t.lines)return u([]);let n=sd(l),r=t.lines.map(t=>e<0||t.timeInMs>e?`upcoming`:e-t.timeInMs>=t.duration?`previous`:`current`);if(n.length!==r.length)return u(r);n.every((e,t)=>e===r[t])||u(r)});",
+    "let[d,f]=q(0);",
+    "return id(()=>{let arr=l(),cur=arr.findIndex(e=>e===`current`);if(cur!==-1)f(cur);else if(arr.length===0)f(0);else{let prev=arr.lastIndexOf(`previous`);f(prev===-1?0:prev)}}),",
+    "id(()=>{let scroller=e(),cur=Qp(),lineIdx=d(),lines=cur?.data?.lines??null,plain=cur?.data?.lyrics??null;if(!scroller){__lastScroller=null,__syncedOnce=!1,__lastTarget=-1;return}let key=lines||plain,isReset=scroller!==__lastScroller||key!==__lastLines;if(isReset){__lastScroller=scroller,__lastLines=key,__syncedOnce=!1,__userScrolled=!1,__lastTarget=-1,__settleUntil=Date.now()+1500,__scheduleSync(!1);return}if(!lines?.length)return;void lineIdx,__userScrolled=!1,__scheduleSync(!0)}),",
+    "J(Fd,{get when(){return lNs()},get children(){return J(Tde,jd({ref:t,onResize:__onVListResize,style:{\"scrollbar-width\":`none`},class:`synced-lyrics-vlist`,keepMounted:[0],overscan:4},{get data(){return[fNs,...s()]},children:(t,n)=>{if(t===void 0)return null;switch(t.kind){case`LyricsPicker`:return J(e_e,{setStickRef:r});case`Error`:return J(gge,t);case`LoadingKaomoji`:return J(yge,{});case`NotFoundKaomoji`:return J(xge,{});case`SyncedLine`:return J(iNs,jd(t,{get index(){return n()},get scroller(){return e()},get status(){return l()[n()-1]}}));case`PlainLine`:return J(cNs,t)}}}))}})}",
+  ].join("");
+  patched = patched.slice(0, vlistIdx) + vlistReplacement + patched.slice(vlistIdx + vlistTarget.length);
+
+  // 5. Sync playback timestamp immediately on videoDataChange (eliminates up to 100ms stale timestamp on song switch / startup)
+  const vdcTarget =
+    "async videoDataChange(){this.updateTimestampInterval||=setInterval(()=>mNs((b7?.getCurrentTime()??0)*1e3),100),";
+  const vdcIdx = patched.indexOf(vdcTarget);
+  if (vdcIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 synced-lyrics videoDataChange 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(vdcTarget, vdcIdx + 1) !== -1) {
+    throw new Error("renderer 中 synced-lyrics videoDataChange 注入点不唯一");
+  }
+  const vdcReplacement =
+    "async videoDataChange(){mNs((b7?.getCurrentTime()??0)*1e3),this.updateTimestampInterval||=setInterval(()=>mNs((b7?.getCurrentTime()??0)*1e3),100),";
+  patched = patched.slice(0, vdcIdx) + vdcReplacement + patched.slice(vdcIdx + vdcTarget.length);
+
+  // 6. Expose diagnostic marker when synced-lyrics starts + sync timestamp on song info update
+  const startTarget =
+    "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{pge(e)})";
   const startIdx = patched.indexOf(startTarget);
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`}," +
+      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
       patched.slice(startIdx + startTarget.length);
   }
 
