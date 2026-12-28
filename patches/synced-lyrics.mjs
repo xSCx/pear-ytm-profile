@@ -64,7 +64,67 @@ export function transformRendererSyncedLyricsCode(originalCode) {
     ytmIntroReplacement +
     patched.slice(ytmIntroIdx + ytmIntroTarget.length);
 
-  // 4. Fix intermittent initial scroll drift / missed first line on open, tab switch, song change, and async translation resize:
+  // 4. Fix upstream virtua (_de / bde) permanent scroll-offset drift (`g` leak):
+  //    - During smooth scrollToIndex (`b && y === vf`), item-size changes accumulate into `g`,
+  //      and `$getItemOffset(i)` returns `n(i) - g`.
+  //    - Because `case 1` never sets `v` while `y === vf`, `case 2` (`scrollEnd`) previously checked `v !== hf`
+  //      and skipped flushing `g`, permanently leaking `g` across songs (pushing row 0/1 down into middle/bottom).
+  //    - Worse, when smooth scrollToIndex is called while already clamped at maxScroll (end of song) or 0,
+  //      no DOM `scroll` event fires so `case 2` never runs, leaving `b` & `y === vf` stuck until next track load.
+  //    Fix:
+  //    (a) Flush `g` whenever `g !== 0` in `case 2` (not only `v !== hf`).
+  //    (b) On instant scroll (`!smooth`), clear stale `b` and zero pending `g`/`h` in `case 8`.
+  //    (c) Always arm `bde`'s `scrollEnd` timer `b()` in `_scroll` so clamped scrolls still clean up `y`/`b`/`g`.
+  const virtuaCase2Target = "case 2:x=8,v!==hf&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;";
+  const virtuaCase2Idx = patched.indexOf(virtuaCase2Target);
+  if (virtuaCase2Idx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 virtua scrollEnd (case 2) 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(virtuaCase2Target, virtuaCase2Idx + 1) !== -1) {
+    throw new Error("renderer 中 virtua scrollEnd (case 2) 注入点不唯一");
+  }
+  const virtuaCase2Replacement = "case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;";
+  patched =
+    patched.slice(0, virtuaCase2Idx) +
+    virtuaCase2Replacement +
+    patched.slice(virtuaCase2Idx + virtuaCase2Target.length);
+
+  const virtuaCase8Target = "case 8:y=vf;break;case 9:b=e(r,r+f),x=1";
+  const virtuaCase8Idx = patched.indexOf(virtuaCase8Target);
+  if (virtuaCase8Idx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 virtua manual-scroll (case 8) 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(virtuaCase8Target, virtuaCase8Idx + 1) !== -1) {
+    throw new Error("renderer 中 virtua manual-scroll (case 8) 注入点不唯一");
+  }
+  const virtuaCase8Replacement =
+    "case 8:y=vf,r&&(b=null,(g||h)&&(g=0,h=0,x+=1));break;case 9:b=e(r,r+f),x=1";
+  patched =
+    patched.slice(0, virtuaCase8Idx) +
+    virtuaCase8Replacement +
+    patched.slice(virtuaCase8Idx + virtuaCase8Target.length);
+
+  const virtuaScrollTarget = "e.$update(8),i(g(n()),r)";
+  const virtuaScrollIdx = patched.indexOf(virtuaScrollTarget);
+  if (virtuaScrollIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 virtua _scroll 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(virtuaScrollTarget, virtuaScrollIdx + 1) !== -1) {
+    throw new Error("renderer 中 virtua _scroll 注入点不唯一");
+  }
+  const virtuaScrollReplacement = "e.$update(8,!r),i(g(n()),r),b()";
+  patched =
+    patched.slice(0, virtuaScrollIdx) +
+    virtuaScrollReplacement +
+    patched.slice(virtuaScrollIdx + virtuaScrollTarget.length);
+
+  // 5. Fix intermittent initial scroll drift / missed first line on open, tab switch, song change, and async translation resize:
   //    - Never call scrollToIndex(..., { align: 'center' }) while VList viewportSize === 0 (avoids positive +60/+140px offset before ResizeObserver).
   //    - Defer scroll sync via setTimeout(..., 0) so VList commits new data.length and flushes _fixScrollJump first (and never stalls when window is occluded/backgrounded unlike rAF).
   //    - Reset/recompute current line index d cleanly on song change, at 0:00 (t.timeInMs > e), and during gaps without a "current" line.
@@ -87,7 +147,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
     "o=t=>{if(!n())return;let __tab=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer);if(!__tab)return;`clientY`in t&&(a=t.clientY);let{top:r}=__tab.getBoundingClientRect(),{clientHeight:o}=n(),s=(e()?.scrollOffset??-1)<=o,c=a-r-5<=o;s||c?n().style.setProperty(`--lyrics-picker-top`,`0`):n().style.setProperty(`--lyrics-picker-top`,`-${o}px`)},",
     "__lastLines=null,__lastScroller=null,__settleUntil=0,__syncedOnce=!1,__userScrolled=!1,__syncTimer=0,__pendingSmooth=!1,__lastTarget=-1,",
     "__markUserScroll=()=>{__userScrolled=!0,__settleUntil=0},",
-    "__syncScroll=smooth=>{let scroller=e(),cur=Qp();if(!scroller)return;let tabEl=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer);tabEl&&tabEl.scrollTop&&(tabEl.scrollTop=0);let dom=document.querySelector(`#synced-lyrics-container .synced-lyrics-vlist`),lines=cur?.data?.lines;if(!lines?.length){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0;__lastTarget=0,needZero&&scroller.scrollTo(0);return}let vp=scroller.viewportSize;if(!vp||vp<=0)return;let firstSync=!__syncedOnce;__syncedOnce=!0,firstSync&&(__settleUntil=Date.now()+1500);let lineIdx=d(),vIdx=Math.min(Math.max(lineIdx,0)+1,lines.length),off=scroller.getItemOffset(vIdx),sz=scroller.getItemSize(vIdx),ideal=off+(sz-vp)/2;if(lineIdx<=0||ideal<=0){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0;__lastTarget=0,needZero&&(smooth?scroller.scrollToIndex(0,{smooth:!0,align:`start`}):scroller.scrollTo(0));return}__lastTarget=vIdx,scroller.scrollToIndex(vIdx,{smooth:!!smooth,align:`center`})},",
+    "__syncScroll=smooth=>{let scroller=e(),cur=Qp();if(!scroller)return;let tabEl=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer);tabEl&&tabEl.scrollTop&&(tabEl.scrollTop=0);let dom=document.querySelector(`#synced-lyrics-container .synced-lyrics-vlist`),lines=cur?.data?.lines;if(!lines?.length){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0||scroller.getItemOffset(0)!==0;__lastTarget=0,needZero&&scroller.scrollTo(0);return}let vp=scroller.viewportSize;if(!vp||vp<=0)return;let firstSync=!__syncedOnce;__syncedOnce=!0,firstSync&&(__settleUntil=Date.now()+1500);let lineIdx=d(),vIdx=Math.min(Math.max(lineIdx,0)+1,lines.length),off=scroller.getItemOffset(vIdx),sz=scroller.getItemSize(vIdx),ideal=off+(sz-vp)/2;if(lineIdx<=0||ideal<=0){let needZero=scroller.scrollOffset>0||(dom&&dom.scrollTop>0)||__lastTarget>0||scroller.getItemOffset(0)!==0;__lastTarget=0,needZero&&(smooth&&scroller.getItemOffset(0)===0?scroller.scrollToIndex(0,{smooth:!0,align:`start`}):scroller.scrollTo(0));return}__lastTarget=vIdx,scroller.scrollToIndex(vIdx,{smooth:!!smooth,align:`center`})},",
     "__scheduleSync=smooth=>{smooth?__syncTimer||(__pendingSmooth=!0):__pendingSmooth=!1;if(__syncTimer)return;__syncTimer=setTimeout(()=>{let useSmooth=__pendingSmooth;__syncTimer=0,__pendingSmooth=!1,__syncScroll(useSmooth)},0)},",
     "__onVListResize=()=>{__userScrolled||(!__syncedOnce||Date.now()<__settleUntil)&&__scheduleSync(!1)};",
     "id(()=>{let scroller=e(),tabEl=i?.isConnected?i:document.querySelector(kMs.body.tabRenderer),dom=scroller?document.querySelector(`#synced-lyrics-container .synced-lyrics-vlist`):null;tabEl?.addEventListener(`mousemove`,o),dom?.addEventListener(`scroll`,o),dom?.addEventListener(`scrollend`,o),dom?.addEventListener(`wheel`,__markUserScroll,{passive:!0}),dom?.addEventListener(`touchstart`,__markUserScroll,{passive:!0}),dom?.addEventListener(`pointerdown`,__markUserScroll,{passive:!0}),ld(()=>{tabEl?.removeEventListener(`mousemove`,o),dom?.removeEventListener(`scroll`,o),dom?.removeEventListener(`scrollend`,o),dom?.removeEventListener(`wheel`,__markUserScroll),dom?.removeEventListener(`touchstart`,__markUserScroll),dom?.removeEventListener(`pointerdown`,__markUserScroll)})}),",
@@ -126,7 +186,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
+      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0,virtuaOffsetLeakFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
       patched.slice(startIdx + startTarget.length);
   }
 

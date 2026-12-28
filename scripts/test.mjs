@@ -112,6 +112,10 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("__ytmEqState"));
     assert.ok(rendererCode.includes("__ytmSyncedLyricsPatch"));
     assert.ok(rendererCode.includes("initialScrollFix:!0"));
+    assert.ok(rendererCode.includes("virtuaOffsetLeakFix:!0"));
+    assert.ok(rendererCode.includes("case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;"));
+    assert.ok(rendererCode.includes("case 8:y=vf,r&&(b=null,(g||h)&&(g=0,h=0,x+=1));break;"));
+    assert.ok(rendererCode.includes("e.$update(8,!r),i(g(n()),r),b()"));
     assert.ok(rendererCode.includes("duration:c[0].timeInMs"));
     assert.ok(rendererCode.includes("onResize:__onVListResize"));
     assert.ok(rendererCode.includes("e<0||t.timeInMs>e"));
