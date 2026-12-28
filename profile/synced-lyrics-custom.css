@@ -1,0 +1,39 @@
+/* Pear Desktop: Compact & refined synced lyrics typography */
+#synced-lyrics-container {
+  --lyrics-font-size: 1.9rem !important;
+  --lyrics-line-height: 1.45 !important;
+  --lyrics-padding: 0.45rem !important;
+  --global-margin: 0.45rem !important;
+  --lyrics-width: 100% !important;
+  --lyrics-inactive-opacity: 0.42 !important;
+}
+
+#synced-lyrics-container .synced-line {
+  box-sizing: border-box !important;
+  padding-right: 1.6rem !important;
+}
+
+#synced-lyrics-container .synced-line .text-lyrics {
+  font-size: var(--lyrics-font-size) !important;
+  line-height: var(--lyrics-line-height) !important;
+  padding-left: 0.5rem !important;
+  padding-top: var(--lyrics-padding) !important;
+  padding-bottom: var(--lyrics-padding) !important;
+  margin: var(--global-margin) 0 !important;
+}
+
+#synced-lyrics-container .text-lyrics > span > span {
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
+}
+
+#synced-lyrics-container .description {
+  font-size: 1.6rem !important;
+  line-height: 1.6 !important;
+}
+
+/* Hide only the picker so the virtual list can measure its row at zero height. */
+#synced-lyrics-container .synced-lyrics-vlist .lyrics-picker {
+  display: none !important;
+}

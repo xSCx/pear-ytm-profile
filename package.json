@@ -1,0 +1,18 @@
+{
+  "name": "pear-ytm-profile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-platform (macOS & Windows) personal profile and patches for Pear Desktop (YouTube Music)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "apply": "node scripts/apply.mjs",
+    "apply:restart": "node scripts/apply.mjs --restart",
+    "apply:config": "node scripts/apply.mjs --config-only",
+    "restore": "node scripts/restore.mjs",
+    "restore:restart": "node scripts/restore.mjs --restart",
+    "test": "node scripts/test.mjs"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "options": {
+    "autoUpdates": false,
+    "resumeOnStart": true,
+    "language": "zh-CN"
+  },
+  "plugins": {
+    "synced-lyrics": {
+      "enabled": true,
+      "preciseTiming": true,
+      "showLyricsEvenIfInexact": true,
+      "showTimeCodes": false,
+      "defaultTextString": "♪",
+      "lineEffect": "fancy",
+      "romanization": false,
+      "translationLanguage": "zh-CN"
+    },
+    "equalizer": {
+      "enabled": true,
+      "filters": [],
+      "presets": {
+        "airpods4-warm-neutral": true,
+        "airpods4-punchy-bass": false,
+        "airpods4-vocal-clear": false,
+        "airpods4-lounge-warm": false,
+        "flat-bypass": false
+      }
+    },
+    "do-not-track": {
+      "enabled": true,
+      "cache": true,
+      "blocker": "In player",
+      "additionalBlockLists": [],
+      "disableDefaultLists": false
+    },
+    "sponsorblock": {
+      "enabled": true
+    },
+    "album-color-theme": {
+      "enabled": true,
+      "ratio": 0.5,
+      "enableSeekbar": true
+    },
+    "ambient-mode": {
+      "enabled": true
+    },
+    "blur-nav-bar": {
+      "enabled": true
+    },
+    "precise-volume": {
+      "enabled": true,
+      "steps": 1,
+      "arrowsShortcut": true,
+      "globalShortcuts": {
+        "volumeUp": "",
+        "volumeDown": ""
+      }
+    },
+    "navigation": {
+      "enabled": true
+    },
+    "skip-silences": {
+      "enabled": false
+    },
+    "visualizer": {
+      "enabled": false
+    }
+  },
+  "removeKeys": [
+    "plugins.synced-lyrics.preferredProvider"
+  ]
+}
