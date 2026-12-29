@@ -6,6 +6,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { patchAsar, readAsarFile, readAsarHeader } from "../patches/asar-lib.mjs";
 import { findEqualizerMainEntry, PROFILE_PATCH_MARKER } from "../patches/equalizer.mjs";
+import { TRANSLATE_MODULE_REPLACEMENT } from "../patches/synced-lyrics.mjs";
 import { buildPatchedAsarFiles, mergeProfileConfig, readAsarAppVersion } from "./apply.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -113,6 +114,9 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("__ytmSyncedLyricsPatch"));
     assert.ok(rendererCode.includes("initialScrollFix:!0"));
     assert.ok(rendererCode.includes("virtuaOffsetLeakFix:!0"));
+    assert.ok(rendererCode.includes("translateBatchResilienceFix:!0"));
+    assert.ok(rendererCode.includes("__shouldSkipTrans="));
+    assert.ok(rendererCode.includes("__drainTx=async"));
     assert.ok(rendererCode.includes("case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;"));
     assert.ok(rendererCode.includes("case 8:y=vf,r&&(b=null,(g||h)&&(g=0,h=0,x+=1));break;"));
     assert.ok(rendererCode.includes("e.$update(8,!r),i(g(n()),r),b()"));
@@ -174,7 +178,211 @@ function testSyncedLyricsScrollStateMachine() {
   console.log("[PASS] synced-lyrics 首句状态机与切歌/边界重置单测通过");
 }
 
+async function testTranslationBatchAndResilience() {
+  function createSandbox(fetchHandler) {
+    let paused = false;
+    let resumeTick = 0;
+    let currentSong = { data: { lines: [] } };
+    let cfg = { translationLanguage: "zh-CN", romanization: false };
+    const storage = new Map();
+    const timers = [];
+    const sandbox = {
+      Date: { now: () => nowMs },
+      Math,
+      Map,
+      WeakMap,
+      Set,
+      Array,
+      Object,
+      String,
+      Number,
+      Boolean,
+      Error,
+      Promise,
+      JSON,
+      encodeURIComponent,
+      localStorage: {
+        getItem: (k) => storage.get(k) ?? null,
+        setItem: (k, v) => storage.set(k, v),
+      },
+      q: (init) => {
+        let val = init;
+        return [
+          () => val,
+          (next) => {
+            val = typeof next === "function" ? next(val) : next;
+            if (typeof init === "boolean") paused = val;
+            if (typeof init === "number") resumeTick = val;
+          },
+        ];
+      },
+      sd: (fn) => fn(),
+      Qp: () => currentSong,
+      y7: () => cfg,
+      gNs: fetchHandler,
+      setTimeout: (fn, ms) => {
+        const t = { fn, at: nowMs + ms, delay: ms, cleared: false };
+        timers.push(t);
+        return t;
+      },
+      clearTimeout: (t) => {
+        if (t) t.cleared = true;
+      },
+    };
+    let nowMs = 1_000_000;
+    vm.createContext(sandbox);
+    vm.runInContext(`var ${TRANSLATE_MODULE_REPLACEMENT};`, sandbox);
+
+    const advance = async (ms) => {
+      const target = nowMs + ms;
+      while (true) {
+        const due = timers
+          .filter((t) => !t.cleared && t.at <= target)
+          .sort((a, b) => a.at - b.at)[0];
+        if (!due) break;
+        due.cleared = true;
+        nowMs = due.at;
+        due.fn();
+        // flush microtasks
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+      }
+      nowMs = target;
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    };
+
+    return {
+      sandbox,
+      advance,
+      setSong: (lines) => {
+        currentSong = { data: { lines: lines.map((text) => ({ text })) } };
+      },
+      setCfg: (next) => {
+        cfg = { ...cfg, ...next };
+      },
+      getPaused: () => paused,
+      getResumeTick: () => resumeTick,
+      getNow: () => nowMs,
+      storage,
+    };
+  }
+
+  const encodeGt = (translatedText) => JSON.stringify([[[translatedText, "src"]]]);
+
+  // 1. Full-song deduplicated single batch + skip Chinese Han-only + keep JP Han-only
+  const calls = [];
+  const env = createSandbox(async (url, init) => {
+    const q = decodeURIComponent(init.body.slice(2));
+    calls.push({ url, lines: q.split("\n") });
+    return [200, encodeGt(q.split("\n").map((l) => `ZH:${l}`).join("\n"))];
+  });
+
+  // 1a. Pure Chinese song + one mixed English line -> only English line hits API
+  env.setSong([
+    "吹紅了桃花 吹綠了柳樹",
+    "春風吹",
+    "♪",
+    "2024",
+    "Baby I love you",
+  ]);
+  const zhP = Promise.all([
+    env.sandbox.Hge("吹紅了桃花 吹綠了柳樹", "zh-CN"),
+    env.sandbox.Hge("春風吹", "zh-CN"),
+    env.sandbox.Hge("♪", "zh-CN"),
+    env.sandbox.Hge("2024", "zh-CN"),
+    env.sandbox.Hge("Baby I love you", "zh-CN"),
+  ]);
+  await env.advance(200);
+  const zhRes = await zhP;
+  assert.deepEqual(zhRes, ["", "", "", "", "ZH:Baby I love you"]);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].lines, ["Baby I love you"]);
+
+  // 1b. Japanese song with Han-only line ("大丈夫") -> NOT skipped, deduped into 1 batch
+  calls.length = 0;
+  env.setSong(["手を握りたい", "大丈夫", "手を握りたい", "愛してる"]);
+  const jpP = Promise.all([
+    env.sandbox.Hge("手を握りたい", "zh-CN"),
+    env.sandbox.Hge("大丈夫", "zh-CN"),
+    env.sandbox.Hge("手を握りたい", "zh-CN"),
+    env.sandbox.Hge("愛してる", "zh-CN"),
+  ]);
+  await env.advance(200);
+  const jpRes = await jpP;
+  assert.deepEqual(jpRes, ["ZH:手を握りたい", "ZH:大丈夫", "ZH:手を握りたい", "ZH:愛してる"]);
+  assert.equal(calls.length, 1, "Repeated chorus lines should dedupe into 1 request");
+  assert.deepEqual(calls[0].lines, ["手を握りたい", "大丈夫", "愛してる"]);
+
+  // 2. Transient 502 error auto-retries once after 1.2s without pausing
+  let failOnce = true;
+  let retryCalls = 0;
+  const retryEnv = createSandbox(async (_url, init) => {
+    retryCalls++;
+    const q = decodeURIComponent(init.body.slice(2));
+    if (failOnce) {
+      failOnce = false;
+      return [502, "Bad Gateway"];
+    }
+    return [200, encodeGt(`ZH:${q}`)];
+  });
+  retryEnv.setSong(["Hello retry"]);
+  const retryP = retryEnv.sandbox.Hge("Hello retry", "zh-CN");
+  await retryEnv.advance(200);
+  await retryEnv.advance(1500);
+  assert.equal(await retryP, "ZH:Hello retry");
+  assert.equal(retryCalls, 2);
+  assert.equal(retryEnv.getPaused(), false);
+
+  // 3. HTTP 429 does NOT retry immediately, cools down for 30s (not 5m), and auto-resumes via sm tick
+  let rlCalls = 0;
+  const rlEnv = createSandbox(async (_url, init) => {
+    rlCalls++;
+    const q = decodeURIComponent(init.body.slice(2));
+    if (rlCalls === 1) return [429, "Too Many Requests"];
+    return [200, encodeGt(`ZH:${q}`)];
+  });
+  rlEnv.setSong(["Rate limited line"]);
+  const rlP1 = rlEnv.sandbox.Hge("Rate limited line", "zh-CN").catch((e) => e.message);
+  await rlEnv.advance(200);
+  assert.match(await rlP1, /HTTP 429/);
+  assert.equal(rlCalls, 1, "429 must not immediately retry");
+  assert.equal(rlEnv.getPaused(), true);
+
+  // Still paused at +20s
+  await rlEnv.advance(20_000);
+  assert.equal(rlEnv.getPaused(), true);
+  // Resumes at +30s
+  await rlEnv.advance(11_000);
+  assert.equal(rlEnv.getPaused(), false);
+  assert.equal(rlEnv.getResumeTick(), 1);
+  const rlP2 = rlEnv.sandbox.Hge("Rate limited line", "zh-CN");
+  await rlEnv.advance(200);
+  assert.equal(await rlP2, "ZH:Rate limited line");
+
+  // 4. Line-count mismatch binary split + no empty-translation cache poisoning
+  const splitCalls = [];
+  const splitEnv = createSandbox(async (_url, init) => {
+    const lines = decodeURIComponent(init.body.slice(2)).split("\n");
+    splitCalls.push(lines);
+    if (lines.length === 4) {
+      // Simulate Google merging 2 lines (returns 3 lines instead of 4)
+      return [200, encodeGt("merged12\nZH:line3\nZH:line4")];
+    }
+    return [200, encodeGt(lines.map((l) => `ZH:${l}`).join("\n"))];
+  });
+  splitEnv.setSong(["line1", "line2", "line3", "line4"]);
+  const splitP = Promise.all(
+    ["line1", "line2", "line3", "line4"].map((l) => splitEnv.sandbox.Hge(l, "zh-CN"))
+  );
+  await splitEnv.advance(200);
+  await splitEnv.advance(500);
+  assert.deepEqual(await splitP, ["ZH:line1", "ZH:line2", "ZH:line3", "ZH:line4"]);
+  assert.equal(splitCalls.length, 3, "Should try full batch then binary split into 2 halves");
+
+  console.log("[PASS] 歌词翻译整首合批、中文跳过、重试退避与错行二分兜底单测通过");
+}
+
 testConfigMerge();
 testSyncedLyricsScrollStateMachine();
+await testTranslationBatchAndResilience();
 testAsarPatchOnTempCopy();
 console.log("ALL TESTS PASSED");

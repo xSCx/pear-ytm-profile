@@ -1,3 +1,23 @@
+export const TRANSLATE_MODULE_REPLACEMENT = [
+  "Sge=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=rm`,",
+  "Cge=3e3,wge=150,Tge=3e4,Ege=9e5,Dge=`synced-lyrics:google-translate-cache`,Oge=5e3,",
+  "[kge,Age]=q(!1),[sm,jge]=q(0),Mge=0,cm=Tge,lm=new Map,um=new Map,Nge=null,dm=new Map;",
+  "try{let e=localStorage.getItem(Dge);if(e)for(let[t,n]of JSON.parse(e))n&&(n.translation||n.transliteration)&&dm.set(t,n)}catch{}",
+  "var Pge=null,__txPauseTimer=null,__txErrN=0,__txQ=[],__txRun=!1,__songForeignCache=new WeakMap,",
+  "Fge=()=>{Pge??=setTimeout(()=>{for(Pge=null;dm.size>Oge;)dm.delete(dm.keys().next().value);try{localStorage.setItem(Dge,JSON.stringify([...dm]))}catch{}},2e3)},",
+  "Ige=e=>e.replaceAll(/\\s*\\n\\s*/g,` `).trim(),",
+  "__isCjkForeignSong=()=>{try{let data=(typeof sd==`function`?sd(Qp):Qp())?.data;if(!data)return!1;let c=__songForeignCache.get(data);if(c!==void 0)return c;let sample=data.lines?data.lines.map(x=>x?.text||``).join(`\\n`):typeof data.lyrics==`string`?data.lyrics:``;let has=/[\\u3040-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F\\uAC00-\\uD7AF\\u1100-\\u11FF\\u3130-\\u318F]/.test(sample);return __songForeignCache.set(data,has),has}catch{return!1}},",
+  "__shouldSkipTrans=(t,n)=>{if(!/\\p{L}/u.test(t))return!0;if(/^zh(?:-|$)/i.test(n)&&!__isCjkForeignSong()&&!/\\p{L}/u.test(t.replace(/\\p{Script=Han}+/gu,``)))return!0;return!1},",
+  "Lge=isRateLimit=>{if(Date.now()<Mge)return;let base=isRateLimit?Tge:15e3,delay=Math.min(base*(2**__txErrN),Ege);__txErrN=Math.min(__txErrN+1,6),Mge=Date.now()+delay,__txPauseTimer&&clearTimeout(__txPauseTimer),__txPauseTimer=setTimeout(()=>{__txPauseTimer=null,Age(!1),jge(e=>e+1)},delay),cm=Math.min(delay*2,Ege),Age(!0)},",
+  "Rge=async(e,t)=>{let[n,r]=await gNs(`${Sge}&tl=${encodeURIComponent(t)}`,{method:`POST`,headers:{\"Content-Type\":`application/x-www-form-urlencoded;charset=UTF-8`},body:`q=${encodeURIComponent(e)}`});if(n!==200){let err=Error(`Google Translate: HTTP ${n}`);throw err.status=n,err}let i=(JSON.parse(r)?.[0]??[]).filter(Array.isArray);return{translation:i.filter(e=>e[0]!==null).map(e=>e[0]).join(``),transliteration:i.find(e=>e[0]===null&&typeof e[3]==`string`)?.[3]??e}},",
+  "__rgeRetry=async(e,t)=>{try{return await Rge(e,t)}catch(err){if(err?.status===429||err?.status===403)throw err;await new Promise(r=>setTimeout(r,1200));return await Rge(e,t)}},",
+  "zge=async(e,t)=>{if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e)item.reject(err);return}let n;try{n=await __rgeRetry(e.map(e=>e.text).join(`\\n`),t)}catch(err){Lge(err?.status===429||err?.status===403);for(let item of e)item.reject(err);return}__txErrN=0,cm=Tge;if(e.length===1){e[0].resolve({translation:Ige(n.translation),transliteration:Ige(n.transliteration)});return}let r=n.translation.split(`\\n`).map(e=>e.trim()),i=n.transliteration.split(`\\n`).map(e=>e.trim());if(r.length!==e.length){let rNe=r.filter(Boolean);rNe.length===e.length&&(r=rNe)}if(r.length===e.length){e.forEach((item,idx)=>item.resolve({translation:r[idx],transliteration:i.length===e.length?i[idx]:``}));return}let mid=e.length>>1;await zge(e.slice(0,mid),t);if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e.slice(mid))item.reject(err);return}await new Promise(r=>setTimeout(r,250));await zge(e.slice(mid),t)},",
+  "__drainTx=async()=>{if(__txRun)return;__txRun=!0;try{let first=!0;while(__txQ.length){let job=__txQ.shift();if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of job.items)item.reject(err);continue}if(!first)await new Promise(r=>setTimeout(r,300));first=!1,await zge(job.items,job.tl).catch(()=>void 0)}}finally{__txRun=!1}},",
+  "Bge=()=>{Nge=null;let e=[...um];um.clear();for(let[t,n]of e){let chunk=[],len=0;for(let item of n)chunk.length&&len+item.text.length>Cge&&(__txQ.push({tl:t,items:chunk}),chunk=[],len=0),chunk.push(item),len+=item.text.length+1;chunk.length&&__txQ.push({tl:t,items:chunk})}__txQ.length&&__drainTx()},",
+  "Vge=(e,langOpt,isTrans)=>{let t=Ige(e);if(!t)return Promise.resolve({translation:``,transliteration:``});let n=langOpt||y7()?.translationLanguage||`en`;if(isTrans&&__shouldSkipTrans(t,n))return Promise.resolve({translation:``,transliteration:t});let r=`${n}\\u0000${t}`,i=dm.get(r);if(i&&(!isTrans||i.translation))return dm.delete(r),dm.set(r,i),Promise.resolve(i);let a=lm.get(r);if(a)return a;if(Date.now()<Mge)return Promise.reject(Error(`Google Translate is paused`));let o=new Promise((resolve,reject)=>{let list=um.get(n)??[];list.push({text:t,resolve,reject}),um.set(n,list),Nge??=setTimeout(Bge,wge)});return lm.set(r,o),o.then(res=>{(res?.translation||(!y7()?.translationLanguage&&res?.transliteration))&&(dm.delete(r),dm.set(r,res),Fge())}).catch(()=>void 0).finally(()=>lm.delete(r)),o},",
+  "Hge=async(e,t)=>t?(await Vge(e,t,!0)).translation:``,Uge=async e=>(await Vge(e,void 0,!1)).transliteration||e",
+].join("");
+
 export function transformRendererSyncedLyricsCode(originalCode) {
   let patched = originalCode.replace(/\r\n/g, "\n");
 
@@ -154,6 +174,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
     "ld(()=>{__syncTimer&&clearTimeout(__syncTimer)});",
     "let[s,c]=q([{kind:`LoadingKaomoji`}]);",
     "id(()=>{let e=Qp();if(!e){c(()=>[{kind:`NotFoundKaomoji`}]);return}let{state:t,data:n,error:r}=e;c(()=>t===`fetching`?[{kind:`LoadingKaomoji`}]:t===`error`?[{kind:`Error`,error:r}]:n?.lines?n.lines.map(e=>({kind:`SyncedLine`,line:e})):n?.lyrics?n.lyrics.split(`\n`).filter(e=>e.trim()).map(e=>({kind:`PlainLine`,line:e})):[{kind:`NotFoundKaomoji`}])});",
+    "id(()=>{sm();let vis=lNs(),cfg=y7(),lang=cfg?.translationLanguage,cur=Qp();if(!vis||!lang||!cur||cur.state===`fetching`||cur.state===`error`||!cur.data)return;let conv=cfg?.convertChineseCharacter,raw=cur.data.lines?cur.data.lines.map(x=>x?.text):typeof cur.data.lyrics==`string`?cur.data.lyrics.split(`\\n`).filter(x=>x.trim()&&!x.match(/^\\[.+\\]$/s)):[];for(let line of raw){let t=String(line||``);conv&&conv!==`disabled`&&(t=jMs(t,conv)),t=t.trim(),t&&Hge(t,lang).catch(()=>void 0)}});",
     "let[l,u]=q([]);",
     "id(()=>{let e=pNs(),t=Qp()?.data;if(!t||!t.lines)return u([]);let n=sd(l),r=t.lines.map(t=>e<0||t.timeInMs>e?`upcoming`:e-t.timeInMs>=t.duration?`previous`:`current`);if(n.length!==r.length)return u(r);n.every((e,t)=>e===r[t])||u(r)});",
     "let[d,f]=q(0);",
@@ -163,7 +184,25 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   ].join("");
   patched = patched.slice(0, vlistIdx) + vlistReplacement + patched.slice(vlistIdx + vlistTarget.length);
 
-  // 5. Sync playback timestamp immediately on videoDataChange (eliminates up to 100ms stale timestamp on song switch / startup)
+  // 6. Harden Google Translate batching, skip Han-only Chinese lines for zh-* targets, serialize multi-chunk requests,
+  //    add transient retry + gentler backoff (30s initial vs 5m), binary-split line mismatches, and prevent cache poisoning.
+  const translateTarget =
+    "Sge=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=rm`,Cge=3e3,wge=50,Tge=3e5,Ege=36e5,Dge=`synced-lyrics:google-translate-cache`,Oge=5e3,[kge,Age]=q(!1),[sm,jge]=q(0),Mge=0,cm=Tge,lm=new Map,um=new Map,Nge=null,dm=new Map;try{let e=localStorage.getItem(Dge);if(e)for(let[t,n]of JSON.parse(e))dm.set(t,n)}catch{}var Pge=null,Fge=()=>{Pge??=setTimeout(()=>{for(Pge=null;dm.size>Oge;)dm.delete(dm.keys().next().value);try{localStorage.setItem(Dge,JSON.stringify([...dm]))}catch{}},2e3)},Ige=e=>e.replaceAll(/\\s*\\n\\s*/g,` `).trim(),Lge=()=>{Mge=Date.now()+cm,setTimeout(()=>{Age(!1),jge(e=>e+1)},cm),cm=Math.min(cm*2,Ege),Age(!0)},Rge=async(e,t)=>{let[n,r]=await gNs(`${Sge}&tl=${encodeURIComponent(t)}`,{method:`POST`,headers:{\"Content-Type\":`application/x-www-form-urlencoded;charset=UTF-8`},body:`q=${encodeURIComponent(e)}`});if(n!==200)throw Error(`Google Translate: HTTP ${n}`);let i=(JSON.parse(r)?.[0]??[]).filter(Array.isArray);return{translation:i.filter(e=>e[0]!==null).map(e=>e[0]).join(``),transliteration:i.find(e=>e[0]===null&&typeof e[3]==`string`)?.[3]??e}},zge=async(e,t)=>{let n;try{n=await Rge(e.map(e=>e.text).join(`\n`),t)}catch(t){Lge();for(let n of e)n.reject(t);return}cm=Tge;let r=n.translation.split(`\n`).map(e=>e.trim()),i=n.transliteration.split(`\n`).map(e=>e.trim());e.forEach((t,n)=>t.resolve({translation:r.length===e.length?r[n]:``,transliteration:i.length===e.length?i[n]:``}))},Bge=()=>{Nge=null;let e=[...um];um.clear();for(let[t,n]of e){let e=[],r=0;for(let i of n)e.length&&r+i.text.length>Cge&&(zge(e,t).catch(()=>void 0),e=[],r=0),e.push(i),r+=i.text.length+1;e.length&&zge(e,t).catch(()=>void 0)}},Vge=e=>{let t=Ige(e);if(!t)return Promise.resolve({translation:``,transliteration:``});let n=y7()?.translationLanguage||`en`,r=`${n}\\u0000${t}`,i=dm.get(r);if(i)return Promise.resolve(i);let a=lm.get(r);if(a)return a;if(Date.now()<Mge)return Promise.reject(Error(`Google Translate is paused`));let o=new Promise((e,r)=>{let i=um.get(n)??[];i.push({text:t,resolve:e,reject:r}),um.set(n,i),Nge??=setTimeout(Bge,wge)});return lm.set(r,o),o.then(e=>{(e.translation||e.transliteration)&&(dm.set(r,e),Fge())}).catch(()=>void 0).finally(()=>lm.delete(r)),o},Hge=async(e,t)=>t?(await Vge(e)).translation:``,Uge=async e=>(await Vge(e)).transliteration||e";
+  const translateIdx = patched.indexOf(translateTarget);
+  if (translateIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 synced-lyrics 翻译模块注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(translateTarget, translateIdx + 1) !== -1) {
+    throw new Error("renderer 中 synced-lyrics 翻译模块注入点不唯一");
+  }
+  patched =
+    patched.slice(0, translateIdx) +
+    TRANSLATE_MODULE_REPLACEMENT +
+    patched.slice(translateIdx + translateTarget.length);
+
+  // 7. Sync playback timestamp immediately on videoDataChange (eliminates up to 100ms stale timestamp on song switch / startup)
   const vdcTarget =
     "async videoDataChange(){this.updateTimestampInterval||=setInterval(()=>mNs((b7?.getCurrentTime()??0)*1e3),100),";
   const vdcIdx = patched.indexOf(vdcTarget);
@@ -179,14 +218,14 @@ export function transformRendererSyncedLyricsCode(originalCode) {
     "async videoDataChange(){mNs((b7?.getCurrentTime()??0)*1e3),this.updateTimestampInterval||=setInterval(()=>mNs((b7?.getCurrentTime()??0)*1e3),100),";
   patched = patched.slice(0, vdcIdx) + vdcReplacement + patched.slice(vdcIdx + vdcTarget.length);
 
-  // 6. Expose diagnostic marker when synced-lyrics starts + sync timestamp on song info update
+  // 8. Expose diagnostic marker when synced-lyrics starts + sync timestamp on song info update
   const startTarget =
     "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{pge(e)})";
   const startIdx = patched.indexOf(startTarget);
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0,virtuaOffsetLeakFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
+      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
       patched.slice(startIdx + startTarget.length);
   }
 
