@@ -1,3 +1,67 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+export const DEFAULT_CUSTOM_TRANSLATIONS_PATH = path.resolve(
+  __dirname,
+  "..",
+  "profile",
+  "custom-translations.json"
+);
+
+export function loadCustomTranslations(filePath = DEFAULT_CUSTOM_TRANSLATIONS_PATH) {
+  if (!filePath || !fs.existsSync(filePath)) return {};
+  const raw = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+}
+
+export function buildCustomTranslationEntries(customTranslations = {}) {
+  const entries = [];
+  for (const [lang, table] of Object.entries(customTranslations || {})) {
+    if (!table || typeof table !== "object" || Array.isArray(table)) continue;
+    for (const [src, dst] of Object.entries(table)) {
+      if (typeof dst !== "string") continue;
+      const norm = String(src).replaceAll(/\s*\n\s*/g, " ").trim();
+      if (!norm) continue;
+      entries.push([`${lang}\u0000${norm}`, dst]);
+    }
+  }
+  return entries;
+}
+
+export function buildTranslateModuleReplacement(customTranslations = {}) {
+  const overrideLiteral = JSON.stringify(buildCustomTranslationEntries(customTranslations));
+  return [
+    "Sge=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=rm`,",
+    "Cge=3e3,wge=150,Tge=3e4,Ege=9e5,Dge=`synced-lyrics:google-translate-cache`,Oge=5e3,",
+    "[kge,Age]=q(!1),[sm,jge]=q(0),Mge=0,cm=Tge,lm=new Map,um=new Map,Nge=null,dm=new Map,",
+    `__txOverride=new Map(${overrideLiteral}),`,
+    "__cloudKey=`synced-lyrics:cloud-tx-cache-v1`,__cloudMax=300,__cloudTtl=6048e5,__cloudMissTtl=6e5,__cloudTo=2500,",
+    "__cloudMem=new Map,__cloudMiss=new Map,__cloudInflight=new Map,__cloudSaveTimer=null;",
+    "try{let e=localStorage.getItem(Dge);if(e)for(let[t,n]of JSON.parse(e))n&&(n.translation||n.transliteration)&&dm.set(t,n)}catch{}",
+    "try{let e=localStorage.getItem(__cloudKey);if(e)for(let[t,n]of JSON.parse(e))n&&n.lines&&typeof n.lines==`object`&&__cloudMem.set(t,n)}catch{}",
+    "var Pge=null,__txPauseTimer=null,__txErrN=0,__txQ=[],__txRun=!1,__songForeignCache=new WeakMap,",
+    "Fge=()=>{Pge??=setTimeout(()=>{for(Pge=null;dm.size>Oge;)dm.delete(dm.keys().next().value);try{localStorage.setItem(Dge,JSON.stringify([...dm]))}catch{}},2e3)},",
+    "__saveCloud=()=>{__cloudSaveTimer??=setTimeout(()=>{for(__cloudSaveTimer=null;__cloudMem.size>__cloudMax;)__cloudMem.delete(__cloudMem.keys().next().value);try{localStorage.setItem(__cloudKey,JSON.stringify([...__cloudMem]))}catch{}},2e3)},",
+    "Ige=e=>e.replaceAll(/\\s*\\n\\s*/g,` `).trim(),",
+    "__extractRawLines=data=>{if(!data)return[];let raw=data.lines?data.lines.map(x=>Ige(x?.text||``)):typeof data.lyrics==`string`?data.lyrics.split(`\\n`).map(x=>Ige(x)).filter(x=>x&&!/^\\[.+\\]$/.test(x)):[];return raw.filter(x=>x&&x!==`♪`)},",
+    "__sha256Hex16=async str=>{try{if(!globalThis.crypto?.subtle)return``;let buf=await globalThis.crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(str));return Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,`0`)).join(``).slice(0,16)}catch{return``}},",
+    "__fetchCloudDoc=async url=>{if(typeof gNs!=`function`)return null;let to=null;try{let res=await Promise.race([gNs(url,{method:`GET`,credentials:`omit`}),new Promise(r=>{to=setTimeout(()=>r(null),__cloudTo)})]);if(!Array.isArray(res)||res[0]!==200)return null;let doc=JSON.parse(res[1]);return doc&&doc.lines&&typeof doc.lines==`object`?doc:null}catch{return null}finally{to&&clearTimeout(to)}},",
+    "__resolveCloud=async lang=>{let base=String(y7()?.cloudTranslationBaseUrl||``).replace(/\\/+$/,``);if(!base)return null;let vid=typeof Cf==`function`?Cf()?.videoId:``,data=(typeof sd==`function`?sd(Qp):Qp())?.data;if(!vid&&!data)return null;let now=Date.now(),vidKey=vid?`vid:${lang}\\u0000${vid}`:``;if(vidKey){let hit=__cloudMem.get(vidKey);if(hit&&now-hit.ts<__cloudTtl)return __cloudMem.delete(vidKey),__cloudMem.set(vidKey,hit),hit.lines;let missUntil=__cloudMiss.get(vidKey);if(missUntil&&now<missUntil)return null;let inf=__cloudInflight.get(vidKey);if(inf)return inf}let p=(async()=>{let doc=vid?await __fetchCloudDoc(`${base}/songs/${encodeURIComponent(vid)}.json`):null,hashKey=``;if(!doc&&data){let raw=__extractRawLines(data);if(raw.length>=2){let h=await __sha256Hex16(raw.join(`\\n`));if(h){hashKey=`hash:${lang}\\u0000${h}`;let hh=__cloudMem.get(hashKey);doc=hh&&Date.now()-hh.ts<__cloudTtl?hh:await __fetchCloudDoc(`${base}/hashes/${h}.json`)}}}if(doc&&doc.lines&&(!doc.lang||doc.lang===lang)){let entry={ts:Date.now(),lang,lines:doc.lines};vidKey&&(__cloudMem.delete(vidKey),__cloudMem.set(vidKey,entry),__cloudMiss.delete(vidKey)),hashKey&&(__cloudMem.delete(hashKey),__cloudMem.set(hashKey,entry)),__saveCloud();return doc.lines}return vidKey&&data&&__cloudMiss.set(vidKey,Date.now()+__cloudMissTtl),null})();return vidKey&&(__cloudInflight.set(vidKey,p),p.finally(()=>__cloudInflight.delete(vidKey))),p},",
+    "__isCjkForeignSong=()=>{try{let data=(typeof sd==`function`?sd(Qp):Qp())?.data;if(!data)return!1;let c=__songForeignCache.get(data);if(c!==void 0)return c;let sample=data.lines?data.lines.map(x=>x?.text||``).join(`\\n`):typeof data.lyrics==`string`?data.lyrics:``;let has=/[\\u3040-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F\\uAC00-\\uD7AF\\u1100-\\u11FF\\u3130-\\u318F]/.test(sample);return __songForeignCache.set(data,has),has}catch{return!1}},",
+    "__shouldSkipTrans=(t,n)=>{if(!/\\p{L}/u.test(t))return!0;if(/^zh(?:-|$)/i.test(n)&&!__isCjkForeignSong()&&!/\\p{L}/u.test(t.replace(/\\p{Script=Han}+/gu,``)))return!0;return!1},",
+    "Lge=isRateLimit=>{if(Date.now()<Mge)return;let base=isRateLimit?Tge:15e3,delay=Math.min(base*(2**__txErrN),Ege);__txErrN=Math.min(__txErrN+1,6),Mge=Date.now()+delay,__txPauseTimer&&clearTimeout(__txPauseTimer),__txPauseTimer=setTimeout(()=>{__txPauseTimer=null,Age(!1),jge(e=>e+1)},delay),cm=Math.min(delay*2,Ege),Age(!0)},",
+    "Rge=async(e,t)=>{let[n,r]=await gNs(`${Sge}&tl=${encodeURIComponent(t)}`,{method:`POST`,headers:{\"Content-Type\":`application/x-www-form-urlencoded;charset=UTF-8`},body:`q=${encodeURIComponent(e)}`});if(n!==200){let err=Error(`Google Translate: HTTP ${n}`);throw err.status=n,err}let i=(JSON.parse(r)?.[0]??[]).filter(Array.isArray);return{translation:i.filter(e=>e[0]!==null).map(e=>e[0]).join(``),transliteration:i.find(e=>e[0]===null&&typeof e[3]==`string`)?.[3]??e}},",
+    "__rgeRetry=async(e,t)=>{try{return await Rge(e,t)}catch(err){if(err?.status===429||err?.status===403)throw err;await new Promise(r=>setTimeout(r,1200));return await Rge(e,t)}},",
+    "zge=async(e,t)=>{if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e)item.reject(err);return}let n;try{n=await __rgeRetry(e.map(e=>e.text).join(`\\n`),t)}catch(err){Lge(err?.status===429||err?.status===403);for(let item of e)item.reject(err);return}__txErrN=0,cm=Tge;if(e.length===1){e[0].resolve({translation:Ige(n.translation),transliteration:Ige(n.transliteration)});return}let r=n.translation.split(`\\n`).map(e=>e.trim()),i=n.transliteration.split(`\\n`).map(e=>e.trim());if(r.length!==e.length){let rNe=r.filter(Boolean);rNe.length===e.length&&(r=rNe)}if(r.length===e.length){e.forEach((item,idx)=>item.resolve({translation:r[idx],transliteration:i.length===e.length?i[idx]:``}));return}let mid=e.length>>1;await zge(e.slice(0,mid),t);if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e.slice(mid))item.reject(err);return}await new Promise(r=>setTimeout(r,250));await zge(e.slice(mid),t)},",
+    "__drainTx=async()=>{if(__txRun)return;__txRun=!0;try{let first=!0;while(__txQ.length){let job=__txQ.shift();if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of job.items)item.reject(err);continue}if(!first)await new Promise(r=>setTimeout(r,300));first=!1,await zge(job.items,job.tl).catch(()=>void 0)}}finally{__txRun=!1}},",
+    "Bge=()=>{Nge=null;let e=[...um];um.clear();for(let[t,n]of e){let chunk=[],len=0;for(let item of n)chunk.length&&len+item.text.length>Cge&&(__txQ.push({tl:t,items:chunk}),chunk=[],len=0),chunk.push(item),len+=item.text.length+1;chunk.length&&__txQ.push({tl:t,items:chunk})}__txQ.length&&__drainTx()},",
+    "Vge=async(e,langOpt,isTrans)=>{let t=Ige(e);if(!t)return{translation:``,transliteration:``};let n=langOpt||y7()?.translationLanguage||`en`,r=`${n}\\u0000${t}`;if(isTrans&&__txOverride.has(r))return{translation:__txOverride.get(r),transliteration:t};if(isTrans&&y7()?.cloudTranslationBaseUrl){let cmMap=await __resolveCloud(n);if(cmMap&&Object.prototype.hasOwnProperty.call(cmMap,t))return{translation:String(cmMap[t]??``),transliteration:t}}if(isTrans&&__shouldSkipTrans(t,n))return{translation:``,transliteration:t};let i=dm.get(r);if(i&&(!isTrans||i.translation))return dm.delete(r),dm.set(r,i),i;let a=lm.get(r);if(a)return a;if(Date.now()<Mge)throw Error(`Google Translate is paused`);let o=new Promise((resolve,reject)=>{let list=um.get(n)??[];list.push({text:t,resolve,reject}),um.set(n,list),Nge??=setTimeout(Bge,wge)});return lm.set(r,o),o.then(res=>{(res?.translation||(!y7()?.translationLanguage&&res?.transliteration))&&(dm.delete(r),dm.set(r,res),Fge())}).catch(()=>void 0).finally(()=>lm.delete(r)),o},",
+    "Hge=async(e,t)=>t?(await Vge(e,t,!0)).translation:``,Uge=async e=>(await Vge(e,void 0,!1)).transliteration||e",
+  ].join("");
+}
+
 export const YTM_BROWSE_REPLACEMENT =
   "PROXIED_ENDPOINT=`https://ytmbrowseproxy.zvz.be/`;fetchNext(e){let t=document.querySelector(`ytmusic-app`);return t?t.networkManager.fetch(`/next?prettyPrint=false`,{videoId:e}):null}async fetchBrowse(e){let t=JSON.stringify({browseId:e,context:{client:lge}}),n={headers:cge,method:`POST`,body:t,credentials:`omit`};if(typeof gNs==`function`){try{let[r,i]=await gNs(`https://music.youtube.com/youtubei/v1/browse?prettyPrint=false`,n);if(r>=200&&r<300)return JSON.parse(i)}catch{}let[r,i]=await gNs(this.PROXIED_ENDPOINT+`browse?prettyPrint=false`,n);if(r>=200&&r<300)return JSON.parse(i);throw Error(`YTMusic browse HTTP ${r}`)}return fetch(`https://b-ytmbrowseproxy.zvz.be/browse?prettyPrint=false`,n).then(r=>r.json())}";
 
@@ -22,27 +86,10 @@ export const LRCLIB_MATCH_REPLACEMENT = [
 export const PROVIDER_SCORE_REPLACEMENT =
   "fm=e=>{let s=Xp.lyrics[e],d=s?.data;if(!s||s.state!==`done`)return-3;let hasLines=Boolean(d?.lines?.length),hasLyrics=Boolean(d?.lyrics);if(!hasLines&&!hasLyrics)return-1;let isYtm=e===Gp.YTMusic,isVid=Boolean(Cf()?.mediaType&&Cf().mediaType!==`AUDIO`);if(hasLines)return isYtm?6:4;if(isYtm)return isVid?5:2;return 1}";
 
-export const TRANSLATE_MODULE_REPLACEMENT = [
-  "Sge=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=rm`,",
-  "Cge=3e3,wge=150,Tge=3e4,Ege=9e5,Dge=`synced-lyrics:google-translate-cache`,Oge=5e3,",
-  "[kge,Age]=q(!1),[sm,jge]=q(0),Mge=0,cm=Tge,lm=new Map,um=new Map,Nge=null,dm=new Map;",
-  "try{let e=localStorage.getItem(Dge);if(e)for(let[t,n]of JSON.parse(e))n&&(n.translation||n.transliteration)&&dm.set(t,n)}catch{}",
-  "var Pge=null,__txPauseTimer=null,__txErrN=0,__txQ=[],__txRun=!1,__songForeignCache=new WeakMap,",
-  "Fge=()=>{Pge??=setTimeout(()=>{for(Pge=null;dm.size>Oge;)dm.delete(dm.keys().next().value);try{localStorage.setItem(Dge,JSON.stringify([...dm]))}catch{}},2e3)},",
-  "Ige=e=>e.replaceAll(/\\s*\\n\\s*/g,` `).trim(),",
-  "__isCjkForeignSong=()=>{try{let data=(typeof sd==`function`?sd(Qp):Qp())?.data;if(!data)return!1;let c=__songForeignCache.get(data);if(c!==void 0)return c;let sample=data.lines?data.lines.map(x=>x?.text||``).join(`\\n`):typeof data.lyrics==`string`?data.lyrics:``;let has=/[\\u3040-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F\\uAC00-\\uD7AF\\u1100-\\u11FF\\u3130-\\u318F]/.test(sample);return __songForeignCache.set(data,has),has}catch{return!1}},",
-  "__shouldSkipTrans=(t,n)=>{if(!/\\p{L}/u.test(t))return!0;if(/^zh(?:-|$)/i.test(n)&&!__isCjkForeignSong()&&!/\\p{L}/u.test(t.replace(/\\p{Script=Han}+/gu,``)))return!0;return!1},",
-  "Lge=isRateLimit=>{if(Date.now()<Mge)return;let base=isRateLimit?Tge:15e3,delay=Math.min(base*(2**__txErrN),Ege);__txErrN=Math.min(__txErrN+1,6),Mge=Date.now()+delay,__txPauseTimer&&clearTimeout(__txPauseTimer),__txPauseTimer=setTimeout(()=>{__txPauseTimer=null,Age(!1),jge(e=>e+1)},delay),cm=Math.min(delay*2,Ege),Age(!0)},",
-  "Rge=async(e,t)=>{let[n,r]=await gNs(`${Sge}&tl=${encodeURIComponent(t)}`,{method:`POST`,headers:{\"Content-Type\":`application/x-www-form-urlencoded;charset=UTF-8`},body:`q=${encodeURIComponent(e)}`});if(n!==200){let err=Error(`Google Translate: HTTP ${n}`);throw err.status=n,err}let i=(JSON.parse(r)?.[0]??[]).filter(Array.isArray);return{translation:i.filter(e=>e[0]!==null).map(e=>e[0]).join(``),transliteration:i.find(e=>e[0]===null&&typeof e[3]==`string`)?.[3]??e}},",
-  "__rgeRetry=async(e,t)=>{try{return await Rge(e,t)}catch(err){if(err?.status===429||err?.status===403)throw err;await new Promise(r=>setTimeout(r,1200));return await Rge(e,t)}},",
-  "zge=async(e,t)=>{if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e)item.reject(err);return}let n;try{n=await __rgeRetry(e.map(e=>e.text).join(`\\n`),t)}catch(err){Lge(err?.status===429||err?.status===403);for(let item of e)item.reject(err);return}__txErrN=0,cm=Tge;if(e.length===1){e[0].resolve({translation:Ige(n.translation),transliteration:Ige(n.transliteration)});return}let r=n.translation.split(`\\n`).map(e=>e.trim()),i=n.transliteration.split(`\\n`).map(e=>e.trim());if(r.length!==e.length){let rNe=r.filter(Boolean);rNe.length===e.length&&(r=rNe)}if(r.length===e.length){e.forEach((item,idx)=>item.resolve({translation:r[idx],transliteration:i.length===e.length?i[idx]:``}));return}let mid=e.length>>1;await zge(e.slice(0,mid),t);if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of e.slice(mid))item.reject(err);return}await new Promise(r=>setTimeout(r,250));await zge(e.slice(mid),t)},",
-  "__drainTx=async()=>{if(__txRun)return;__txRun=!0;try{let first=!0;while(__txQ.length){let job=__txQ.shift();if(Date.now()<Mge){let err=Error(`Google Translate is paused`);for(let item of job.items)item.reject(err);continue}if(!first)await new Promise(r=>setTimeout(r,300));first=!1,await zge(job.items,job.tl).catch(()=>void 0)}}finally{__txRun=!1}},",
-  "Bge=()=>{Nge=null;let e=[...um];um.clear();for(let[t,n]of e){let chunk=[],len=0;for(let item of n)chunk.length&&len+item.text.length>Cge&&(__txQ.push({tl:t,items:chunk}),chunk=[],len=0),chunk.push(item),len+=item.text.length+1;chunk.length&&__txQ.push({tl:t,items:chunk})}__txQ.length&&__drainTx()},",
-  "Vge=(e,langOpt,isTrans)=>{let t=Ige(e);if(!t)return Promise.resolve({translation:``,transliteration:``});let n=langOpt||y7()?.translationLanguage||`en`;if(isTrans&&__shouldSkipTrans(t,n))return Promise.resolve({translation:``,transliteration:t});let r=`${n}\\u0000${t}`,i=dm.get(r);if(i&&(!isTrans||i.translation))return dm.delete(r),dm.set(r,i),Promise.resolve(i);let a=lm.get(r);if(a)return a;if(Date.now()<Mge)return Promise.reject(Error(`Google Translate is paused`));let o=new Promise((resolve,reject)=>{let list=um.get(n)??[];list.push({text:t,resolve,reject}),um.set(n,list),Nge??=setTimeout(Bge,wge)});return lm.set(r,o),o.then(res=>{(res?.translation||(!y7()?.translationLanguage&&res?.transliteration))&&(dm.delete(r),dm.set(r,res),Fge())}).catch(()=>void 0).finally(()=>lm.delete(r)),o},",
-  "Hge=async(e,t)=>t?(await Vge(e,t,!0)).translation:``,Uge=async e=>(await Vge(e,void 0,!1)).transliteration||e",
-].join("");
+export const TRANSLATE_MODULE_REPLACEMENT = buildTranslateModuleReplacement();
 
-export function transformRendererSyncedLyricsCode(originalCode) {
+export function transformRendererSyncedLyricsCode(originalCode, opts = {}) {
+  const customTranslations = opts.customTranslations ?? loadCustomTranslations();
   let patched = originalCode.replace(/\r\n/g, "\n");
 
   // 1. Fix YTMusic provider fetchBrowse failures:
@@ -210,9 +257,10 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (patched.indexOf(translateTarget, translateIdx + 1) !== -1) {
     throw new Error("renderer 中 synced-lyrics 翻译模块注入点不唯一");
   }
+  const translateReplacement = buildTranslateModuleReplacement(customTranslations);
   patched =
     patched.slice(0, translateIdx) +
-    TRANSLATE_MODULE_REPLACEMENT +
+    translateReplacement +
     patched.slice(translateIdx + translateTarget.length);
 
   // 6.5 Fix provider priority scoring (`fm`):
@@ -259,7 +307,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,ytmDirectBrowse:!0,ytmStaticOnVideo:!0,lrcLibT2S:typeof l_e==`function`,lrcLibNativeScript:!0,initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
+      `gNs=e.ipc.invoke.bind(e.ipc,\`synced-lyrics:fetch\`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,ytmDirectBrowse:!0,ytmStaticOnVideo:!0,lrcLibT2S:typeof l_e==\`function\`,lrcLibNativeScript:!0,cloudTranslations:!0,customTranslationsCount:${buildCustomTranslationEntries(customTranslations).length},initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(\`peard:update-song-info\`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})` +
       patched.slice(startIdx + startTarget.length);
   }
 

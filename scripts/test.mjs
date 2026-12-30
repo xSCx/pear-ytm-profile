@@ -8,6 +8,8 @@ import { patchAsar, readAsarFile, readAsarHeader } from "../patches/asar-lib.mjs
 import { findEqualizerMainEntry, PROFILE_PATCH_MARKER } from "../patches/equalizer.mjs";
 import { SINGLE_CLICK_PREVIOUS_INSTALLER } from "../patches/player-controls.mjs";
 import {
+  buildTranslateModuleReplacement,
+  loadCustomTranslations,
   LRCLIB_MATCH_REPLACEMENT,
   PROVIDER_SCORE_REPLACEMENT,
   TRANSLATE_MODULE_REPLACEMENT,
@@ -29,6 +31,10 @@ function testConfigMerge() {
   assert.equal(freshWin.options.language, "zh-CN");
   assert.deepEqual(freshWin.options.themes, [winCss]);
   assert.equal("preferredProvider" in freshWin.plugins["synced-lyrics"], false);
+  assert.equal(
+    freshWin.plugins["synced-lyrics"].cloudTranslationBaseUrl,
+    "https://raw.githubusercontent.com/xSCx/pear-ytm-profile/lyrics-data/v1"
+  );
   assert.equal(freshWin.plugins.equalizer.presets["airpods4-warm-neutral"], true);
   assert.equal("api-server" in freshWin.plugins, false);
 
@@ -126,6 +132,10 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("virtuaOffsetLeakFix:!0"));
     assert.ok(rendererCode.includes("translateBatchResilienceFix:!0"));
     assert.ok(rendererCode.includes("__shouldSkipTrans="));
+    assert.ok(rendererCode.includes("__txOverride=new Map("));
+    assert.ok(rendererCode.includes("cloudTranslations:!0"));
+    assert.ok(rendererCode.includes("__resolveCloud=async"));
+    assert.ok(rendererCode.includes("呐 仿佛遗落在某处的那些事"));
     assert.ok(rendererCode.includes("__drainTx=async"));
     assert.ok(rendererCode.includes("music.youtube.com/youtubei/v1/browse?prettyPrint=false"));
     assert.ok(rendererCode.includes("__extractAltCjk="));
@@ -391,7 +401,215 @@ async function testTranslationBatchAndResilience() {
   assert.deepEqual(await splitP, ["ZH:line1", "ZH:line2", "ZH:line3", "ZH:line4"]);
   assert.equal(splitCalls.length, 3, "Should try full batch then binary split into 2 halves");
 
-  console.log("[PASS] 歌词翻译整首合批、中文跳过、重试退避与错行二分兜底单测通过");
+  // 5. Custom translations override stale localStorage cache and suppress explicit empty strings without calling API
+  const customDict = loadCustomTranslations();
+  assert.ok(
+    customDict["zh-CN"]?.["ねぇ ちゃんと拾っておこう"] === "呐 还是好好拾起来吧",
+    "custom-translations.json should contain Odoriko curated lines"
+  );
+  const overrideCalls = [];
+  const ovStorage = new Map([
+    [
+      "synced-lyrics:google-translate-cache",
+      JSON.stringify([
+        [
+          "zh-CN\u0000ねぇ ちゃんと拾っておこう",
+          { translation: "嘿嘿，咱们好好捡起来吧。", transliteration: "" },
+        ],
+        [
+          "zh-CN\u0000とぅるるる とぅるるる とぅるる",
+          { translation: "鲁鲁鲁 鲁鲁鲁鲁 鲁鲁鲁鲁", transliteration: "" },
+        ],
+      ]),
+    ],
+  ]);
+  let ovNow = 1_000_000;
+  const ovTimers = [];
+  const ovSandbox = {
+    Date: { now: () => ovNow },
+    Math,
+    Map,
+    WeakMap,
+    Set,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    Error,
+    Promise,
+    JSON,
+    encodeURIComponent,
+    localStorage: {
+      getItem: (k) => ovStorage.get(k) ?? null,
+      setItem: (k, v) => ovStorage.set(k, v),
+    },
+    q: (init) => {
+      let val = init;
+      return [() => val, (next) => { val = typeof next === "function" ? next(val) : next; }];
+    },
+    sd: (fn) => fn(),
+    Qp: () => ({ data: { lines: [{ text: "ねぇ ちゃんと拾っておこう" }] } }),
+    y7: () => ({ translationLanguage: "zh-CN", romanization: false }),
+    gNs: async (_url, init) => {
+      const q = decodeURIComponent(init.body.slice(2));
+      overrideCalls.push(q);
+      return [200, encodeGt(`ZH:${q}`)];
+    },
+    setTimeout: (fn, ms) => {
+      const t = { fn, at: ovNow + ms, cleared: false };
+      ovTimers.push(t);
+      return t;
+    },
+    clearTimeout: (t) => {
+      if (t) t.cleared = true;
+    },
+  };
+  vm.createContext(ovSandbox);
+  vm.runInContext(`var ${buildTranslateModuleReplacement(customDict)};`, ovSandbox);
+  const ovP = Promise.all([
+    ovSandbox.Hge("ねぇ ちゃんと拾っておこう", "zh-CN"),
+    ovSandbox.Hge("とぅるるる とぅるるる とぅるる", "zh-CN"),
+    ovSandbox.Hge("未知の歌詞", "zh-CN"),
+  ]);
+  for (const t of ovTimers.filter((x) => !x.cleared)) {
+    t.cleared = true;
+    t.fn();
+  }
+  for (let k = 0; k < 10; k++) await Promise.resolve();
+  const ovRes = await ovP;
+  assert.deepEqual(ovRes, ["呐 还是好好拾起来吧", "", "ZH:未知の歌詞"]);
+  assert.deepEqual(overrideCalls, ["未知の歌詞"], "Overridden lines must not call Google Translate");
+
+  // 6. Cloud translation fetch by videoId, lyricsHash fallback (e.g. MV counterpart), single-flight dedup, and 404 fallback to Google Translate
+  const cloudCalls = [];
+  let cloudVid = "vidSong1";
+  let cloudData = { lines: [{ text: "Hello world" }, { text: "La la la" }] };
+  const cloudHash = (await import("node:crypto"))
+    .createHash("sha256")
+    .update("Hello world\nLa la la", "utf8")
+    .digest("hex")
+    .slice(0, 16);
+  const cloudStorage = new Map();
+  let cNow = 2_000_000;
+  const cTimers = [];
+  const cSandbox = {
+    Date: { now: () => cNow },
+    Math,
+    Map,
+    WeakMap,
+    Set,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    Error,
+    Promise,
+    JSON,
+    Uint8Array,
+    TextEncoder,
+    encodeURIComponent,
+    globalThis: { crypto: globalThis.crypto },
+    localStorage: {
+      getItem: (k) => cloudStorage.get(k) ?? null,
+      setItem: (k, v) => cloudStorage.set(k, v),
+    },
+    q: (init) => {
+      let val = init;
+      return [() => val, (next) => { val = typeof next === "function" ? next(val) : next; }];
+    },
+    sd: (fn) => fn(),
+    Cf: () => ({ videoId: cloudVid }),
+    Qp: () => ({ data: cloudData }),
+    y7: () => ({
+      translationLanguage: "zh-CN",
+      romanization: false,
+      cloudTranslationBaseUrl: "https://storage.googleapis.com/demo-bucket/t/abc/v1",
+    }),
+    gNs: async (url, init) => {
+      cloudCalls.push(url);
+      if (url.endsWith("/songs/vidSong1.json")) {
+        return [
+          200,
+          JSON.stringify({
+            lang: "zh-CN",
+            lines: { "Hello world": "你好，世界", "La la la": "" },
+          }),
+        ];
+      }
+      if (url.endsWith("/songs/vidMv1.json")) {
+        return [404, "Not Found"];
+      }
+      if (url.endsWith(`/hashes/${cloudHash}.json`)) {
+        return [
+          200,
+          JSON.stringify({
+            lang: "zh-CN",
+            lines: { "Hello world": "你好，世界（哈希命中）", "La la la": "" },
+          }),
+        ];
+      }
+      if (url.includes("/songs/vidMiss.json") || url.includes("/hashes/")) {
+        return [404, "Not Found"];
+      }
+      const qText = decodeURIComponent(init.body.slice(2));
+      return [200, encodeGt(qText.split("\n").map((l) => `GT:${l}`).join("\n"))];
+    },
+    setTimeout: (fn, ms) => {
+      const t = { fn, at: cNow + ms, cleared: false };
+      cTimers.push(t);
+      return t;
+    },
+    clearTimeout: (t) => {
+      if (t) t.cleared = true;
+    },
+  };
+  vm.createContext(cSandbox);
+  vm.runInContext(`var ${buildTranslateModuleReplacement({})};`, cSandbox);
+
+  // 6a. Song hit by videoId: concurrent lines dedup to 1 GCS GET, no Google Translate call
+  const cRes1 = await Promise.all([
+    cSandbox.Hge("Hello world", "zh-CN"),
+    cSandbox.Hge("La la la", "zh-CN"),
+  ]);
+  assert.deepEqual(cRes1, ["你好，世界", ""]);
+  assert.equal(cloudCalls.length, 1, "Concurrent lines must share 1 GCS song fetch");
+
+  // 6b. MV counterpart (different videoId, identical lyrics) misses /songs/vidMv1.json and hits /hashes/<hash>.json
+  cloudCalls.length = 0;
+  cloudVid = "vidMv1";
+  cloudData = { lyrics: "Hello world\nLa la la" };
+  const cRes2 = await Promise.all([
+    cSandbox.Hge("Hello world", "zh-CN"),
+    cSandbox.Hge("La la la", "zh-CN"),
+  ]);
+  assert.deepEqual(cRes2, ["你好，世界（哈希命中）", ""]);
+  assert.equal(cloudCalls.length, 2, "Should try videoId then lyricsHash");
+
+  // 6c. Untranslated song (404 on song & hash) falls back cleanly to Google Translate batch
+  cloudCalls.length = 0;
+  cloudVid = "vidMiss";
+  cloudData = { lines: [{ text: "Brand new line 1" }, { text: "Brand new line 2" }] };
+  const cRes3P = Promise.all([
+    cSandbox.Hge("Brand new line 1", "zh-CN"),
+    cSandbox.Hge("Brand new line 2", "zh-CN"),
+  ]);
+  for (let tick = 0; tick < 20; tick++) {
+    await new Promise((r) => setTimeout(r, 10));
+    const pending = cTimers.filter((x) => !x.cleared);
+    if (pending.length > 0) {
+      for (const t of pending) {
+        t.cleared = true;
+        t.fn();
+      }
+      break;
+    }
+  }
+  const cRes3 = await cRes3P;
+  assert.deepEqual(cRes3, ["GT:Brand new line 1", "GT:Brand new line 2"]);
+
+  console.log("[PASS] 歌词翻译整首合批、精译覆写、云端精译读取、中文跳过与容错单测通过");
 }
 
 async function testYtmDirectBrowseAndFallback() {

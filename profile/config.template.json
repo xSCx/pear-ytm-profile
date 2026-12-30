@@ -13,7 +13,8 @@
       "defaultTextString": "♪",
       "lineEffect": "fancy",
       "romanization": false,
-      "translationLanguage": "zh-CN"
+      "translationLanguage": "zh-CN",
+      "cloudTranslationBaseUrl": "https://raw.githubusercontent.com/xSCx/pear-ytm-profile/lyrics-data/v1"
     },
     "equalizer": {
       "enabled": true,
