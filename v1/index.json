@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:45:58.559Z",
+  "updatedAt": "2026-12-30T13:46:34.248Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -11,6 +11,15 @@
       "detectedLanguage": "curated",
       "lineCount": 23,
       "updatedAt": "2026-12-30T13:45:58.553Z"
+    },
+    "Gp3FhOr3RVQ": {
+      "title": "Waiting Is A Waste",
+      "artist": "Mina Okabe",
+      "lyricsHash": "3481c7bf60a26313",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 22,
+      "updatedAt": "2026-12-30T13:46:34.247Z"
     }
   },
   "hashes": {
@@ -19,6 +28,12 @@
       "artist": "Vaundy",
       "videoId": "CnlMTBwsBHs",
       "updatedAt": "2026-12-30T13:45:58.553Z"
+    },
+    "3481c7bf60a26313": {
+      "title": "Waiting Is A Waste",
+      "artist": "Mina Okabe",
+      "videoId": "Gp3FhOr3RVQ",
+      "updatedAt": "2026-12-30T13:46:34.247Z"
     }
   }
 }
