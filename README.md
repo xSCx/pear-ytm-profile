@@ -16,13 +16,15 @@
      - `AirPods 4 · 深夜暖柔（耐听）`
      - `原声直通（等响度对比）`
 2. **滚动歌词双源与首句定位修复**（`patches/synced-lyrics.mjs`）
-   - **`YTMusic` 原生源**：将 `fetchBrowse` 改走主进程 IPC `net.fetch`（绕开老代理 `ytmbrowseproxy.zvz.be` 对浏览器 CORS `OPTIONS` 预检返回 `HTTP 525` 的问题，自动跟随 `307` 重定向至 `b-ytmbrowseproxy.zvz.be`），并将 `00:00.00` 首句占位行的 `duration` 由 `0` 修正为首句时间（避免前奏期间无 `current` 行）。
-   - **`LRCLib` 源**：复用内置繁简转换支持繁体/简体歌手与歌名互配（修复 `周杰倫` vs `周杰伦` 相似度 `0.822 <= 0.9` 被误杀），支持括号与合作艺人别名拆分（如 `Jay Chou (周杰倫)`、`feat.`），并在时长窗口内优先非纯音乐的带时间轴歌词。
+   - **`YTMusic` 原生源与选源优先级**：将 `fetchBrowse` 改走主进程 IPC `net.fetch` 优先直连 `music.youtube.com/youtubei/v1/browse`（`credentials: "omit"`，彻底避开第三方代理 `ytmbrowseproxy.zvz.be` / `b-ytmbrowseproxy.zvz.be` 的 `502`/`525` 故障，失败时自动回退代理），并将 `00:00.00` 首句占位行的 `duration` 由 `0` 修正为首句时间（避免前奏期间无 `current` 行）；同时修复原版选源打分导致 `LRCLib` 反而盖过 `YTMusic` 官方滚动歌词的问题，并在视频（MV）模式且官方仅提供静态原歌词时优先展示官方静态歌词与翻译，避免强行套用错位的音频滚动时间轴。
+   - **`LRCLib` 源**：复用内置繁简转换支持繁体/简体歌手与歌名互配（修复 `周杰倫` vs `周杰伦` 相似度 `0.822 <= 0.9` 被误杀），支持括号与合作艺人别名拆分（如 `Jay Chou (周杰倫)`、`feat.`）；对中日韩歌曲在时长窗口内优先非纯音乐的**原生语种**带时间轴歌词（防止命中罗马音 LRC 导致翻译崩坏），并在 MV 标题被本地化/罗马音化时自动从 `alternativeTitle` 提取原语种歌名补搜（如 `odoriko` MV → `踊り子`，同时对 `English Ver.` 等英文版防误切）。
    - **打开/切歌首句定位防偏移与虚拟列表漂移修复**：修复 `VList`（`virtua`）在 `viewportSize === 0` 时提前居中产生正向偏移、平滑滚动（`y === vf`）期间 `g` 偏移量因 `scrollEnd` 误判 `v !== hf` 永久泄漏（导致连播几首歌后首句 `♪` 不断下沉至中间甚至底部）及触底/触顶平滑滚动不触发 `scrollEnd` 导致旧 `scrollToRange` 残留的问题；同时修复切歌或 `0:00` 时旧行索引 `d` 未重置以及异步翻译撑高行高导致的初始漂移，用户手动滚动后立即让渡控制权。
    - **歌词翻译防限流与容错加固**：打开歌词页时对整首歌去重后一次性预翻合批（由边滚边发 10~25 次压降至每首 1 次请求，超长歌词串行节流），目标为中文时自动跳过非日韩歌曲的纯中文/纯符号行；对非 429 瞬时网络错误自动轻量重试 1 次，429 限流改为 30s 起步温和退避且防重复翻倍，批翻行数不匹配时自动过滤空行并二分拆批，同时杜绝空译文写入缓存并改为 LRU 命中保活。
-3. **精调滚动歌词主题 CSS**（`profile/synced-lyrics-custom.css`）
+3. **播控交互优化**（`patches/player-controls.mjs`）
+   - 将播放栏及全屏控台的「上一曲」按钮（`|<`）改为**单击直接切上一首**（绕过 YouTube Music 原生 >5 秒先回 `0:00` 的二段式行为）；队列第一首没有上一首时仍保留回到开头。
+4. **精调滚动歌词主题 CSS**（`profile/synced-lyrics-custom.css`）
    - 优化字号、行高、边距与长行折行，并隐藏顶部 `lyrics-picker` 切换栏。
-4. **插件与偏好配置模板**（`profile/config.template.json`）
+5. **插件与偏好配置模板**（`profile/config.template.json`）
    - 启用 `synced-lyrics`（自动滚动歌词优先 + 中文翻译）、`equalizer`、`album-color-theme`、`ambient-mode`、`blur-nav-bar`、`precise-volume`、`sponsorblock`、`do-not-track`、`navigation`。
    - 自动写入 `autoUpdates: false` 防止客户端自动升级冲掉补丁；保留目标机原有登录态 `Cookies`、窗口位置与音量，不跨机携带硬编码路径或隐私数据。
 

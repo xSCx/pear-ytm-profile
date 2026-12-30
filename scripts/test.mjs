@@ -6,7 +6,13 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { patchAsar, readAsarFile, readAsarHeader } from "../patches/asar-lib.mjs";
 import { findEqualizerMainEntry, PROFILE_PATCH_MARKER } from "../patches/equalizer.mjs";
-import { TRANSLATE_MODULE_REPLACEMENT } from "../patches/synced-lyrics.mjs";
+import { SINGLE_CLICK_PREVIOUS_INSTALLER } from "../patches/player-controls.mjs";
+import {
+  LRCLIB_MATCH_REPLACEMENT,
+  PROVIDER_SCORE_REPLACEMENT,
+  TRANSLATE_MODULE_REPLACEMENT,
+  YTM_BROWSE_REPLACEMENT,
+} from "../patches/synced-lyrics.mjs";
 import { buildPatchedAsarFiles, mergeProfileConfig, readAsarAppVersion } from "./apply.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -112,11 +118,18 @@ function testAsarPatchOnTempCopy() {
     );
     assert.ok(rendererCode.includes("__ytmEqState"));
     assert.ok(rendererCode.includes("__ytmSyncedLyricsPatch"));
+    assert.ok(rendererCode.includes("__ytmPreviousTrackPatch"));
+    assert.ok(rendererCode.includes("ytmDirectBrowse:!0"));
+    assert.ok(rendererCode.includes("ytmStaticOnVideo:!0"));
+    assert.ok(rendererCode.includes("lrcLibNativeScript:!0"));
     assert.ok(rendererCode.includes("initialScrollFix:!0"));
     assert.ok(rendererCode.includes("virtuaOffsetLeakFix:!0"));
     assert.ok(rendererCode.includes("translateBatchResilienceFix:!0"));
     assert.ok(rendererCode.includes("__shouldSkipTrans="));
     assert.ok(rendererCode.includes("__drainTx=async"));
+    assert.ok(rendererCode.includes("music.youtube.com/youtubei/v1/browse?prettyPrint=false"));
+    assert.ok(rendererCode.includes("__extractAltCjk="));
+    assert.ok(rendererCode.includes("singleClickPrevious:!0"));
     assert.ok(rendererCode.includes("case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;"));
     assert.ok(rendererCode.includes("case 8:y=vf,r&&(b=null,(g||h)&&(g=0,h=0,x+=1));break;"));
     assert.ok(rendererCode.includes("e.$update(8,!r),i(g(n()),r),b()"));
@@ -381,8 +394,443 @@ async function testTranslationBatchAndResilience() {
   console.log("[PASS] 歌词翻译整首合批、中文跳过、重试退避与错行二分兜底单测通过");
 }
 
+async function testYtmDirectBrowseAndFallback() {
+  const calls = [];
+  const makeProvider = (gNsImpl) => {
+    const sandbox = {
+      cge: { Accept: "application/json", "Content-Type": "application/json" },
+      lge: { clientName: "26", clientVersion: "7.01.05" },
+      gNs: gNsImpl,
+      JSON,
+      Error,
+      Promise,
+      document: { querySelector: () => null },
+      fetch: async () => {
+        throw new Error("should not call browser fetch when IPC gNs exists");
+      },
+    };
+    vm.createContext(sandbox);
+    const Cls = vm.runInContext(`(class { ${YTM_BROWSE_REPLACEMENT} })`, sandbox);
+    return new Cls();
+  };
+
+  // 1. Direct music.youtube.com/youtubei/v1/browse succeeds with credentials:"omit"
+  const pDirect = makeProvider(async (url, init) => {
+    calls.push({ url, credentials: init.credentials });
+    return [200, JSON.stringify({ contents: { ok: "direct" } })];
+  });
+  const res1 = await pDirect.fetchBrowse("MPLYt_test1");
+  assert.deepEqual(res1, { contents: { ok: "direct" } });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://music.youtube.com/youtubei/v1/browse?prettyPrint=false");
+  assert.equal(calls[0].credentials, "omit");
+
+  // 2. Direct fails (HTTP 500) -> falls back to proxy endpoint
+  calls.length = 0;
+  const pFallback = makeProvider(async (url, init) => {
+    calls.push({ url, credentials: init.credentials });
+    if (url.includes("music.youtube.com")) return [500, "err"];
+    return [200, JSON.stringify({ contents: { ok: "proxy" } })];
+  });
+  const res2 = await pFallback.fetchBrowse("MPLYt_test2");
+  assert.deepEqual(res2, { contents: { ok: "proxy" } });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, "https://music.youtube.com/youtubei/v1/browse?prettyPrint=false");
+  assert.equal(calls[1].url, "https://ytmbrowseproxy.zvz.be/browse?prettyPrint=false");
+
+  console.log("[PASS] YTMusic 原生歌词主进程直连与代理回退单测通过");
+}
+
+async function testLrcLibNativeScriptAndAltTitleRescue() {
+  // Minimal Jaro-Winkler matching Pear Desktop's Yp
+  function jaroWinkler(s1, s2) {
+    const a = [...s1],
+      b = [...s2];
+    const m = a.length,
+      n = b.length;
+    const dist = Math.floor(Math.max(m, n) / 2);
+    const ma = new Uint8Array(m),
+      mb = new Uint8Array(n);
+    let matches = 0;
+    for (let i = 0; i < m; i++) {
+      const lo = Math.max(0, i - dist),
+        hi = Math.min(i + dist + 1, n);
+      for (let j = lo; j < hi; j++) {
+        if (!mb[j] && a[i] === b[j]) {
+          ma[i] = 1;
+          mb[j] = 1;
+          matches++;
+          break;
+        }
+      }
+    }
+    if (matches <= 0) return 0;
+    let t = 0;
+    for (let i = 0, j = 0; i < m; i++) {
+      if (ma[i]) {
+        while (j < n && !mb[j]) j++;
+        if (a[i] !== b[j]) t++;
+        j++;
+      }
+    }
+    const jaro = (matches / m + matches / n + (matches - Math.floor(t / 2)) / matches) / 3;
+    let p = 0;
+    while (p < 4 && a[p] === b[p]) p++;
+    return jaro + p * 0.1 * (1 - jaro);
+  }
+
+  function runSearch(query, mockFetch) {
+    const sandbox = {
+      URLSearchParams,
+      Set,
+      Array,
+      Math,
+      String,
+      Error,
+      Promise,
+      Yp: jaroWinkler,
+      l_e: (s) => s.replaceAll("倫", "伦"),
+      y7: () => ({ showLyricsEvenIfInexact: true }),
+      fetch: mockFetch,
+    };
+    vm.createContext(sandbox);
+    const fn = vm.runInContext(
+      `(async function({ title: e, alternativeTitle: t, artist: n, album: r, songDuration: i, tags: a }) {
+        let o = new URLSearchParams({ artist_name: n, track_name: e });
+        if (r !== undefined) o.set("album_name", r);
+        let s = this.baseUrl + "/api/search?" + o.toString();
+        let c = await fetch(s);
+        if (!c.ok) throw Error("bad HTTPStatus");
+        let l = await c.json();
+        ${LRCLIB_MATCH_REPLACEMENT}
+        return d;
+      })`,
+      sandbox
+    );
+    return fn.call({ baseUrl: "https://lrclib.net" }, query);
+  }
+
+  const jpLyrics =
+    "[00:11.63] ねぇ どっかに置いてきたような\n[00:17.50] 事が一つ二つ浮いているけど\n[00:23.97] ねぇ ちゃんと拾っておこう";
+  const romajiLyrics =
+    "[00:11.95] Nee\n[00:12.22] Dokka ni oitekita you na\n[00:17.66] Koto ga hitotsu futatsu uiteiru kedo";
+
+  // 1. Vaundy - 踊り子 MV: title="odoriko", dur=245, alt has "踊り子" -> rescues Japanese synced lyrics (dur=245) over Romaji (dur=245)
+  const urls1 = [];
+  const res1 = await runSearch(
+    {
+      title: "odoriko",
+      alternativeTitle: "【第75回NHK紅白歌合戦 歌唱曲】踊り子 / Vaundy：MUSIC VIDEO",
+      artist: "Vaundy",
+      songDuration: 245,
+      tags: ["Vaundy", "ばうんでぃ"],
+    },
+    async (url) => {
+      urls1.push(url);
+      const sp = new URL(url).searchParams;
+      if (sp.get("track_name") === "odoriko") {
+        return {
+          ok: true,
+          json: async () => [
+            { id: 34623031, trackName: "odoriko", artistName: "Vaundy", duration: 245, instrumental: false, syncedLyrics: romajiLyrics },
+            { id: 32818069, trackName: "踊り子 - odoriko", artistName: "Vaundy", duration: 230, instrumental: false, syncedLyrics: jpLyrics },
+          ],
+        };
+      }
+      if (sp.get("track_name") === "踊り子") {
+        return {
+          ok: true,
+          json: async () => [
+            { id: 27740216, trackName: "踊り子", artistName: "Vaundy", duration: 245, instrumental: false, syncedLyrics: jpLyrics },
+          ],
+        };
+      }
+      return { ok: true, json: async () => [] };
+    }
+  );
+  assert.equal(res1.id, 27740216, "MV Odoriko should rescue dur=245 Japanese synced lyrics");
+  assert.equal(urls1.length, 2);
+
+  // 2. Vaundy - 怪獣の花唄: same search contains Romaji (diff=0) and Japanese (diff=3.6) -> picks Japanese without extra query
+  const urls2 = [];
+  const res2 = await runSearch(
+    {
+      title: "怪獣の花唄",
+      alternativeTitle: "怪獣の花唄",
+      artist: "Vaundy",
+      songDuration: 225,
+      tags: ["Vaundy"],
+    },
+    async (url) => {
+      urls2.push(url);
+      return {
+        ok: true,
+        json: async () => [
+          { id: 1408236, trackName: "怪獣の花唄", artistName: "Vaundy", duration: 225, instrumental: false, syncedLyrics: "[00:00.33] Omoidasu no wa kimi no uta" },
+          { id: 20532666, trackName: "怪獣の花唄", artistName: "Vaundy", duration: 221.4, instrumental: false, syncedLyrics: "[00:00.33] 思い出すのは君の歌\n[00:05.00] 会話も覚えてないな" },
+        ],
+      };
+    }
+  );
+  assert.equal(res2.id, 20532666, "Should prefer native Japanese synced lyrics over Romaji");
+  assert.equal(urls2.length, 1, "No rescue request needed when Japanese synced match is within 5s");
+
+  // 3. YOASOBI - Into The Night (English Ver.) -> must NOT switch to Japanese
+  const urls3 = [];
+  const res3 = await runSearch(
+    {
+      title: "Into The Night",
+      alternativeTitle: "YOASOBI / Into The Night (「夜に駆ける」English Ver.)",
+      artist: "YOASOBI",
+      songDuration: 263,
+      tags: ["YOASOBI", "ヨアソビ"],
+    },
+    async (url) => {
+      urls3.push(url);
+      return {
+        ok: true,
+        json: async () => [
+          { id: 8070276, trackName: "Into the Night", artistName: "YOASOBI", duration: 263, instrumental: false, syncedLyrics: "[00:01.04] Seize a move, you're on me, fallin'" },
+          { id: 9999999, trackName: "夜に駆ける", artistName: "YOASOBI", duration: 263, instrumental: false, syncedLyrics: "[00:01.63] 沈むように溶けてゆくように" },
+        ],
+      };
+    }
+  );
+  assert.equal(res3.id, 8070276, "Official English Ver. must keep English lyrics");
+  assert.equal(urls3.length, 1);
+
+  // 4. Western English song (Coldplay - Yellow) with fan-translated Chinese LRC -> keeps English lyrics
+  const res4 = await runSearch(
+    {
+      title: "Yellow",
+      alternativeTitle: "Coldplay - Yellow (Official Video)",
+      artist: "Coldplay",
+      songDuration: 269,
+      tags: ["Coldplay", "Yellow"],
+    },
+    async () => ({
+      ok: true,
+      json: async () => [
+        { id: 101, trackName: "Yellow", artistName: "Coldplay", duration: 269, instrumental: false, syncedLyrics: "[00:35.00] Look at the stars, look how they shine for you" },
+        { id: 102, trackName: "Yellow", artistName: "Coldplay", duration: 270, instrumental: false, syncedLyrics: "[00:35.00] 看着满天繁星 看它们为你闪耀" },
+      ],
+    })
+  );
+  assert.equal(res4.id, 101, "Western song must not prefer fan-translated CJK lyrics");
+
+  // 5. Localized artist name ("米津玄师") + MV alt title ("米津玄師 MV「馬と鹿」") -> q fallback rescues Japanese lyrics via tags
+  const res5 = await runSearch(
+    {
+      title: "Uma to Shika",
+      alternativeTitle: "米津玄師 MV「馬と鹿」",
+      artist: "米津玄师",
+      songDuration: 266,
+      tags: ["Kenshi Yonezu", "米津玄師"],
+    },
+    async (url) => {
+      const sp = new URL(url).searchParams;
+      if (sp.get("q") === "馬と鹿") {
+        return {
+          ok: true,
+          json: async () => [
+            { id: 555, trackName: "馬と鹿", artistName: "Kenshi Yonezu", duration: 266, instrumental: false, syncedLyrics: "[00:05.00] 歪んで傷だらけの春 麻酔も打たずに歩いた" },
+          ],
+        };
+      }
+      return { ok: true, json: async () => [] };
+    }
+  );
+  assert.equal(res5.id, 555, "Localized artist MV should rescue Japanese lyrics via alt title + tags");
+
+  console.log("[PASS] LRCLib 原生语种优先、MV 日文标题补搜与英文版防误切单测通过");
+}
+
+async function testSingleClickPreviousButton() {
+  function setupPlayerEnv({
+    queueIdx,
+    currentTime = 45,
+    useItemsFallback = false,
+    useShadowTarget = false,
+    disabled = false,
+  }) {
+    const captureListeners = [];
+    const actions = [];
+    const items = Array.from({ length: Math.max(queueIdx + 2, 3) }, (_, idx) => ({
+      playlistPanelVideoRenderer: { selected: idx === queueIdx },
+    }));
+    const queueObj = {
+      autoPlaying: true,
+      unblockPlaybackAutostart: () => actions.push({ type: "unblock" }),
+      ...(useItemsFallback
+        ? { getItems: () => items }
+        : { getCurrentItemIndex: () => queueIdx }),
+    };
+    const qEl = {
+      queue: queueObj,
+      dispatch: (act) => actions.push({ type: "dispatch", act: { ...act } }),
+    };
+    const barEl = { queue: queueObj };
+    const prevBtn = {
+      matches: (sel) => sel.includes(".previous-button"),
+      closest: (sel) => (sel.includes(".previous-button") ? prevBtn : null),
+      hasAttribute: (k) => k === "disabled" && disabled,
+      getAttribute: () => null,
+    };
+    const shadowIcon = {
+      closest: () => null,
+    };
+
+    const sandbox = {
+      window: {},
+      document: {
+        addEventListener: (type, fn, capture) => {
+          if (type === "click" && capture) captureListeners.push(fn);
+        },
+        querySelector: (sel) => {
+          if (sel === "ytmusic-player-bar") return barEl;
+          if (sel === "#queue") return qEl;
+          return null;
+        },
+      },
+      Array,
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(SINGLE_CLICK_PREVIOUS_INSTALLER, sandbox);
+
+    const simulateClick = () => {
+      let defaultPrevented = false;
+      let stopped = false;
+      const ev = {
+        target: useShadowTarget ? shadowIcon : prevBtn,
+        composedPath: () => (useShadowTarget ? [shadowIcon, prevBtn] : [prevBtn]),
+        preventDefault: () => {
+          defaultPrevented = true;
+        },
+        stopPropagation: () => {
+          stopped = true;
+        },
+        stopImmediatePropagation: () => {
+          stopped = true;
+        },
+      };
+      for (const fn of captureListeners) fn(ev);
+      if (!stopped && !disabled) {
+        if (currentTime > 5) actions.push({ type: "nativeSeek0" });
+        else actions.push({ type: "nativePrev" });
+      }
+      return { defaultPrevented, stopped };
+    };
+
+    return { sandbox, queueObj, actions, simulateClick };
+  }
+
+  // 1. Mid-song (>5s) with previous track in queue -> single click dispatches SET_INDEX(idx-1)
+  const env1 = setupPlayerEnv({ queueIdx: 34, currentTime: 45 });
+  assert.equal(env1.sandbox.window.__ytmPreviousTrackPatch.singleClickPrevious, true);
+  const res1 = env1.simulateClick();
+  assert.equal(res1.stopped, true);
+  assert.equal(env1.queueObj.autoPlaying, false);
+  assert.deepEqual(JSON.parse(JSON.stringify(env1.actions)), [
+    { type: "unblock" },
+    { type: "dispatch", act: { type: "SET_INDEX", payload: 33 } },
+  ]);
+
+  // 2. Shadow DOM click target (e.g. clicking <svg> inside yt-icon-button) + getItems() fallback
+  const env2 = setupPlayerEnv({
+    queueIdx: 3,
+    currentTime: 60,
+    useItemsFallback: true,
+    useShadowTarget: true,
+  });
+  const res2 = env2.simulateClick();
+  assert.equal(res2.stopped, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(env2.actions)), [
+    { type: "unblock" },
+    { type: "dispatch", act: { type: "SET_INDEX", payload: 2 } },
+  ]);
+
+  // 3. First song in queue (idx=0) at 45s -> keeps native restart-to-0:00 behavior
+  const env3 = setupPlayerEnv({ queueIdx: 0, currentTime: 45 });
+  const res3 = env3.simulateClick();
+  assert.equal(res3.stopped, false);
+  assert.deepEqual(env3.actions, [{ type: "nativeSeek0" }]);
+
+  // 4. Disabled button -> ignored
+  const env4 = setupPlayerEnv({ queueIdx: 5, currentTime: 45, disabled: true });
+  const res4 = env4.simulateClick();
+  assert.equal(res4.stopped, false);
+  assert.deepEqual(env4.actions, []);
+
+  console.log("[PASS] 上一曲按钮单击直切（含 Shadow DOM、队列回退与首曲回开头）单测通过");
+}
+
+function testProviderScoringForAudioAndVideo() {
+  const pickWinner = (mediaType, lyricsMap) => {
+    const sandbox = {
+      Boolean,
+      Gp: { YTMusic: "YTMusic", LRCLib: "LRCLib", LyricsGenius: "LyricsGenius" },
+      Xp: { lyrics: lyricsMap },
+      Cf: () => ({ mediaType }),
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(`var ${PROVIDER_SCORE_REPLACEMENT};`, sandbox);
+    const providers = ["YTMusic", "LRCLib", "LyricsGenius"];
+    const scores = Object.fromEntries(providers.map((p) => [p, sandbox.fm(p)]));
+    providers.sort((a, b) => scores[b] - scores[a]);
+    return { winner: providers[0], scores };
+  };
+
+  // 1. AUDIO: YTMusic timed lyrics (lines only, no plain lyrics) beats LRCLib (lines + plain lyrics)
+  const r1 = pickWinner("AUDIO", {
+    YTMusic: { state: "done", data: { lines: [{ text: "ねぇ" }] } },
+    LRCLib: { state: "done", data: { lines: [{ text: "ねぇ" }], lyrics: "ねぇ" } },
+    LyricsGenius: { state: "done", data: { lyrics: "ねぇ" } },
+  });
+  assert.equal(r1.winner, "YTMusic");
+  assert.ok(r1.scores.YTMusic > r1.scores.LRCLib);
+
+  // 2. AUDIO: YTMusic static only -> LRCLib synced lyrics wins
+  const r2 = pickWinner("AUDIO", {
+    YTMusic: { state: "done", data: { lyrics: "静态歌词" } },
+    LRCLib: { state: "done", data: { lines: [{ text: "滚动歌词" }], lyrics: "滚动歌词" } },
+    LyricsGenius: { state: "done", data: { lyrics: "静态歌词" } },
+  });
+  assert.equal(r2.winner, "LRCLib");
+
+  // 3. ORIGINAL_MUSIC_VIDEO (MV): YTMusic official static lyrics beats LRCLib audio-timed synced lyrics
+  const r3 = pickWinner("ORIGINAL_MUSIC_VIDEO", {
+    YTMusic: { state: "done", data: { lyrics: "ねぇ どっかに置いてきたような事が" } },
+    LRCLib: { state: "done", data: { lines: [{ text: "ねぇ" }], lyrics: "ねぇ" } },
+    LyricsGenius: { state: "done", data: { lyrics: "Nee" } },
+  });
+  assert.equal(r3.winner, "YTMusic");
+  assert.ok(r3.scores.YTMusic > r3.scores.LRCLib);
+
+  // 4. ORIGINAL_MUSIC_VIDEO when YTMusic has NO lyrics -> falls back to LRCLib synced lyrics
+  const r4 = pickWinner("ORIGINAL_MUSIC_VIDEO", {
+    YTMusic: { state: "done", data: null },
+    LRCLib: { state: "done", data: { lines: [{ text: "fallback" }], lyrics: "fallback" } },
+    LyricsGenius: { state: "done", data: null },
+  });
+  assert.equal(r4.winner, "LRCLib");
+
+  // 5. AUDIO when both only have plain lyrics -> YTMusic beats Genius/LRCLib
+  const r5 = pickWinner("AUDIO", {
+    YTMusic: { state: "done", data: { lyrics: "official" } },
+    LRCLib: { state: "done", data: { lyrics: "lrc" } },
+    LyricsGenius: { state: "done", data: { lyrics: "genius" } },
+  });
+  assert.equal(r5.winner, "YTMusic");
+
+  console.log("[PASS] 音频/MV 歌词源打分优先级（音频精准滚动优先、MV 官方静态原词优先）单测通过");
+}
+
 testConfigMerge();
 testSyncedLyricsScrollStateMachine();
+testProviderScoringForAudioAndVideo();
+await testYtmDirectBrowseAndFallback();
+await testLrcLibNativeScriptAndAltTitleRescue();
+await testSingleClickPreviousButton();
 await testTranslationBatchAndResilience();
 testAsarPatchOnTempCopy();
 console.log("ALL TESTS PASSED");

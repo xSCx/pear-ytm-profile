@@ -11,6 +11,7 @@ import {
   transformMainEqualizerCode,
   transformRendererEqualizerCode,
 } from "../patches/equalizer.mjs";
+import { transformRendererPlayerControlsCode } from "../patches/player-controls.mjs";
 import { transformRendererSyncedLyricsCode } from "../patches/synced-lyrics.mjs";
 import {
   detectPaths,
@@ -43,6 +44,7 @@ function parseArgs(argv) {
     configOnly: argv.includes("--config-only"),
     noEq: argv.includes("--no-eq"),
     noLyricsPatch: argv.includes("--no-lyrics-patch"),
+    noPrevPatch: argv.includes("--no-prev-patch"),
     resetEqPreset: argv.includes("--reset-eq-preset"),
     appPath: getVal("--app"),
     asarPath: getVal("--asar"),
@@ -59,6 +61,7 @@ function printHelp() {
   --config-only         仅同步自定义 CSS 与 config.json，不修改 app.asar
   --no-eq               不打 EQ 补丁（仍同步配置与歌词修复）
   --no-lyrics-patch     不打 synced-lyrics 补丁
+  --no-prev-patch       不改上一曲按钮单击直切行为
   --reset-eq-preset     强制将 EQ 预设重置为模板默认（否则保留本机当前所选预设）
   --app <路径>          手动指定应用目录（macOS .app 或 Windows 安装目录）
   --asar <路径>         手动指定 app.asar 路径（适合 Windows Portable 版）
@@ -159,6 +162,7 @@ export function readAsarAppVersion(asarPath) {
 export function buildPatchedAsarFiles(baseAsarPath, opts = {}) {
   const applyEq = opts.noEq !== true;
   const applyLyrics = opts.noLyricsPatch !== true;
+  const applyPrev = opts.noPrevPatch !== true;
 
   const baseHeaderInfo = readAsarHeader(baseAsarPath);
   const replacements = new Map();
@@ -180,6 +184,10 @@ export function buildPatchedAsarFiles(baseAsarPath, opts = {}) {
   }
   if (applyLyrics) {
     rendererCode = transformRendererSyncedLyricsCode(rendererCode);
+    rendererChanged = true;
+  }
+  if (applyPrev) {
+    rendererCode = transformRendererPlayerControlsCode(rendererCode);
     rendererChanged = true;
   }
 
@@ -257,7 +265,7 @@ async function main() {
   }
 
   // 2. Patch app.asar unless --config-only
-  if (!opts.configOnly && !(opts.noEq && opts.noLyricsPatch)) {
+  if (!opts.configOnly && !(opts.noEq && opts.noLyricsPatch && opts.noPrevPatch)) {
     if (!fs.existsSync(paths.asarPath)) {
       throw new Error(
         `未找到 app.asar (${paths.asarPath})。请先安装 Pear Desktop ${SUPPORTED_APP_VERSION}，或通过 --asar <路径> 手动指定。`
@@ -276,7 +284,8 @@ async function main() {
       liveEqCode.includes(BRIDGE_PATCH_MARKER) || liveRendererCode.includes(BRIDGE_PATCH_MARKER);
     const hasProfilePatch =
       liveEqCode.includes(PROFILE_PATCH_MARKER) ||
-      liveRendererCode.includes("__ytmSyncedLyricsPatch");
+      liveRendererCode.includes("__ytmSyncedLyricsPatch") ||
+      liveRendererCode.includes("__ytmPreviousTrackPatch");
 
     let manifest = loadManifest();
     let baseAsarPath = opts.baseAsarPath || null;
@@ -339,7 +348,8 @@ async function main() {
 
     const appliedList = [
       !opts.noEq ? "EQ(串联Parametric+AirPods 4预设)" : null,
-      !opts.noLyricsPatch ? "synced-lyrics(YTMusic IPC+LRCLib繁简+首句定位)" : null,
+      !opts.noLyricsPatch ? "synced-lyrics(YTMusic直连+LRCLib原生语种+首句定位)" : null,
+      !opts.noPrevPatch ? "player-controls(上一曲单击直切)" : null,
     ]
       .filter(Boolean)
       .join(" + ");

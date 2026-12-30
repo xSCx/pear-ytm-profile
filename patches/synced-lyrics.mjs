@@ -1,3 +1,27 @@
+export const YTM_BROWSE_REPLACEMENT =
+  "PROXIED_ENDPOINT=`https://ytmbrowseproxy.zvz.be/`;fetchNext(e){let t=document.querySelector(`ytmusic-app`);return t?t.networkManager.fetch(`/next?prettyPrint=false`,{videoId:e}):null}async fetchBrowse(e){let t=JSON.stringify({browseId:e,context:{client:lge}}),n={headers:cge,method:`POST`,body:t,credentials:`omit`};if(typeof gNs==`function`){try{let[r,i]=await gNs(`https://music.youtube.com/youtubei/v1/browse?prettyPrint=false`,n);if(r>=200&&r<300)return JSON.parse(i)}catch{}let[r,i]=await gNs(this.PROXIED_ENDPOINT+`browse?prettyPrint=false`,n);if(r>=200&&r<300)return JSON.parse(i);throw Error(`YTMusic browse HTTP ${r}`)}return fetch(`https://b-ytmbrowseproxy.zvz.be/browse?prettyPrint=false`,n).then(r=>r.json())}";
+
+export const LRCLIB_MATCH_REPLACEMENT = [
+  "let __t2s=e=>{try{return typeof l_e==`function`?l_e(String(e||``)):String(e||``)}catch{return String(e||``)}},",
+  "__cjkRe=/[\\u3040-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F\\uAC00-\\uD7AF\\u1100-\\u11FF\\u3130-\\u318F\\u4E00-\\u9FFF]/,",
+  "__cjkAllRe=/[\\u3040-\\u30FF\\u31F0-\\u31FF\\uFF66-\\uFF9F\\uAC00-\\uD7AF\\u1100-\\u11FF\\u3130-\\u318F\\u4E00-\\u9FFF]/g,",
+  "__hasCjkLyrics=x=>{let txt=String(x?.syncedLyrics||x?.plainLyrics||``).replace(/^\\[[^\\]]*\\]/gm,``);return(txt.match(__cjkAllRe)?.length??0)>=6},",
+  "__splitA=e=>{let t=[];for(let r of String(e||``).split(/[&,、/]|(?:\\s+(?:feat\\.?|ft\\.?|x|×|with)\\s+)/gi)){let i=r.trim();if(!i)continue;t.push(i);let a=i.replace(/[（(][^）)]*[）)]/g,` `).trim();a&&a!==i&&t.push(a);for(let o of i.matchAll(/[（(]([^）)]+)[）)]/g)){let s=o[1].trim();s&&t.push(s)}}return[...new Set(t)]},",
+  "__maxSim=(e,t)=>{let r=0;for(let i of e)for(let a of t){let o=i.toLowerCase(),s=a.toLowerCase(),c=__t2s(i).toLowerCase(),d=__t2s(a).toLowerCase();r=Math.max(r,Yp(o,s),Yp(s,o),Yp(c,d),Yp(d,c))}return r},",
+  "__isEngVer=/\\benglish\\s*(?:ver(?:sion)?|edit)\\b|\\beng\\.?\\s*ver\\b/i.test(`${e||``} ${t||``}`),",
+  "__wantCjk=!__isEngVer&&(__cjkRe.test(e||``)||__cjkRe.test(t||``)||__cjkRe.test(n||``)||(Array.isArray(a)&&a.some(x=>__cjkRe.test(x||``)))),",
+  "__extractAltCjk=(alt,art)=>{if(!alt||__isEngVer)return[];let stripped=String(alt).replace(/[【\\[][^】\\]]*[】\\]]|\\([^)]*\\)|（[^）]*）/g,` `),out=[],artParts=__splitA(art),titleLow=String(e||``).trim().toLowerCase(),push=raw=>{let s=String(raw||``).replace(/\\b(?:official\\s*)?(?:music\\s*video|lyric\\s*video|mv|pv|audio|live|short\\s*ver\\.?|full\\s*ver\\.?)\\b/gi,` `).replace(/^[「『《〈\"'\\s]+|[」』》〉\"'\\s]+$/g,``).replace(/\\s+/g,` `).trim();if(!s||s.length>60||!__cjkRe.test(s)||s.toLowerCase()===titleLow)return;if(/^(?:公式|歌唱曲|主題歌|挿入歌|公式MV|音楽)$/i.test(s))return;if(artParts.length&&__maxSim(__splitA(s),artParts)>.85)return;out.includes(s)||out.push(s)};for(let m of stripped.matchAll(/[「『《]([^」』》]+)[」』》]/g))push(m[1]);for(let seg of stripped.split(/[\\/／|｜：:]|\\s+[-–—]\\s+/g))push(seg);return out.slice(0,2)},",
+  "__pick=list=>{let u=[];for(let item of list){let an=item?.artistName||``,r=__splitA(n),ia=__splitA(an),s=__maxSim(r,ia);if(s<=.9&&a&&a.length>0){let ex=a.filter(x=>x&&x.toLowerCase()!==n.toLowerCase());ex.length>0&&(s=Math.max(s,__maxSim(ex.flatMap(__splitA),ia)))}s<=.9||u.push(item)}let ok=u.filter(x=>typeof x.duration==`number`&&Math.abs(x.duration-i)<=15&&!x.instrumental);ok.sort((x,y)=>{let rs=(y.syncedLyrics?1:0)-(x.syncedLyrics?1:0);if(rs!==0)return rs;if(__wantCjk){let rc=(__hasCjkLyrics(y)?1:0)-(__hasCjkLyrics(x)?1:0);if(rc!==0)return rc}return Math.abs(x.duration-i)-Math.abs(y.duration-i)});return ok[0]||null};",
+  "if(l.length===0){let __sn=__t2s(n),__se=__t2s(e);if(__sn!==n||__se!==e){o=new URLSearchParams({artist_name:__sn,track_name:__se}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s);if(!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`)}}",
+  "if(l.length===0){if(!y7()?.showLyricsEvenIfInexact)return null;if(o=new URLSearchParams({q:`${t||e}`}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`);if(l.length===0&&t){if(o=new URLSearchParams({q:e}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`)}}",
+  "let d=__pick(l);",
+  "if(__wantCjk&&(!d||!d.syncedLyrics||!__hasCjkLyrics(d)||Math.abs(d.duration-i)>5)){let __alts=__extractAltCjk(t,n);if(__alts.length){let __seen=new Set(l.map(x=>x?.id).filter(Boolean)),__add=arr=>{if(Array.isArray(arr))for(let it of arr)if(!it?.id||!__seen.has(it.id))it?.id&&__seen.add(it.id),l.push(it)};for(let __at of __alts){try{let __p=new URLSearchParams({artist_name:n,track_name:__at}),__res=await fetch(`${this.baseUrl}/api/search?${__p.toString()}`),__arr=__res.ok?await __res.json():[];if(Array.isArray(__arr)&&__arr.length)__add(__arr);else if(y7()?.showLyricsEvenIfInexact){let __r2=await fetch(`${this.baseUrl}/api/search?${new URLSearchParams({q:__at}).toString()}`);__r2.ok&&__add(await __r2.json())}}catch{}}d=__pick(l)}}",
+  "if(!d)return null;",
+].join("");
+
+export const PROVIDER_SCORE_REPLACEMENT =
+  "fm=e=>{let s=Xp.lyrics[e],d=s?.data;if(!s||s.state!==`done`)return-3;let hasLines=Boolean(d?.lines?.length),hasLyrics=Boolean(d?.lyrics);if(!hasLines&&!hasLyrics)return-1;let isYtm=e===Gp.YTMusic,isVid=Boolean(Cf()?.mediaType&&Cf().mediaType!==`AUDIO`);if(hasLines)return isYtm?6:4;if(isYtm)return isVid?5:2;return 1}";
+
 export const TRANSLATE_MODULE_REPLACEMENT = [
   "Sge=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=rm`,",
   "Cge=3e3,wge=150,Tge=3e4,Ege=9e5,Dge=`synced-lyrics:google-translate-cache`,Oge=5e3,",
@@ -21,9 +45,9 @@ export const TRANSLATE_MODULE_REPLACEMENT = [
 export function transformRendererSyncedLyricsCode(originalCode) {
   let patched = originalCode.replace(/\r\n/g, "\n");
 
-  // 1. Fix YTMusic provider CORS preflight failure (ytmbrowseproxy.zvz.be returns HTTP 525 on OPTIONS)
-  //    Route fetchBrowse through synced-lyrics' main-process IPC net.fetch (no CORS preflight + follows 307),
-  //    falling back to b-ytmbrowseproxy.zvz.be if IPC isn't bound yet.
+  // 1. Fix YTMusic provider fetchBrowse failures:
+  //    Call music.youtube.com/youtubei/v1/browse directly via main-process IPC net.fetch (credentials:"omit", no CORS
+  //    preflight, unaffected by third-party ytmbrowseproxy.zvz.be HTTP 502/525 outages), falling back to the proxy if needed.
   const ytmTarget =
     "PROXIED_ENDPOINT=`https://ytmbrowseproxy.zvz.be/`;fetchNext(e){let t=document.querySelector(`ytmusic-app`);return t?t.networkManager.fetch(`/next?prettyPrint=false`,{videoId:e}):null}fetchBrowse(e){return fetch(this.PROXIED_ENDPOINT+`browse?prettyPrint=false`,{headers:cge,method:`POST`,body:JSON.stringify({browseId:e,context:{client:lge}})}).then(e=>e.json())}";
   const ytmIdx = patched.indexOf(ytmTarget);
@@ -35,12 +59,10 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (patched.indexOf(ytmTarget, ytmIdx + 1) !== -1) {
     throw new Error("renderer 中 synced-lyrics YTMusic fetchBrowse 注入点不唯一");
   }
-  const ytmReplacement =
-    "PROXIED_ENDPOINT=`https://ytmbrowseproxy.zvz.be/`;fetchNext(e){let t=document.querySelector(`ytmusic-app`);return t?t.networkManager.fetch(`/next?prettyPrint=false`,{videoId:e}):null}async fetchBrowse(e){let t=JSON.stringify({browseId:e,context:{client:lge}}),n={headers:cge,method:`POST`,body:t};if(typeof gNs==`function`){let[r,i]=await gNs(this.PROXIED_ENDPOINT+`browse?prettyPrint=false`,n);if(r>=200&&r<300)return JSON.parse(i);throw Error(`YTMusic browse HTTP ${r}`)}return fetch(`https://b-ytmbrowseproxy.zvz.be/browse?prettyPrint=false`,n).then(r=>r.json())}";
-  patched = patched.slice(0, ytmIdx) + ytmReplacement + patched.slice(ytmIdx + ytmTarget.length);
+  patched = patched.slice(0, ytmIdx) + YTM_BROWSE_REPLACEMENT + patched.slice(ytmIdx + ytmTarget.length);
 
-  // 2. Fix LRCLib CJK Traditional/Simplified mismatch (e.g. 周杰倫 vs 周杰伦 scored 0.822 <= 0.9),
-  //    parenthesized/feat artist aliases (e.g. "Jay Chou (周杰倫)"), and prefer non-instrumental synced lyrics.
+  // 2. Fix LRCLib CJK Traditional/Simplified mismatch, parenthesized/feat artist aliases,
+  //    prefer native-script CJK synced lyrics over Romaji uploads, and rescue localized MV titles via alternativeTitle.
   const lrcTarget =
     "if(l.length===0){if(!y7()?.showLyricsEvenIfInexact)return null;if(o=new URLSearchParams({q:`${t||e}`}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`);if(l.length===0&&t){if(o=new URLSearchParams({q:e}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`)}}let u=[];for(let e of l){let{artistName:t}=e,r=n.split(/[&,]/g).map(e=>e.trim()),i=t.split(/[&,]/g).map(e=>e.trim()),o=[];for(let e of r)for(let t of i)o.push([e.toLowerCase(),t.toLowerCase()]);for(let e of i)for(let t of r)o.push([e.toLowerCase(),t.toLowerCase()]);let s=Math.max(...o.map(([e,t])=>Yp(e,t)));if(s<=.9&&a&&a.length>0){let e=a.filter(e=>e.toLowerCase()!==n.toLowerCase()),t=[];for(let n of e)for(let e of i)t.push([n.toLowerCase(),e.toLowerCase()]);for(let n of i)for(let r of e)t.push([n.toLowerCase(),r.toLowerCase()]);if(t.length>0){let e=Math.max(...t.map(([e,t])=>Yp(e,t)));s=Math.max(s,e)}}s<=.9||u.push(e)}u.sort(({duration:e},{duration:t})=>Math.abs(e-i)-Math.abs(t-i));let d=u[0];if(!d||Math.abs(d.duration-i)>15||d.instrumental)return null;";
   const lrcIdx = patched.indexOf(lrcTarget);
@@ -52,16 +74,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (patched.indexOf(lrcTarget, lrcIdx + 1) !== -1) {
     throw new Error("renderer 中 synced-lyrics LRCLib 匹配注入点不唯一");
   }
-  const lrcReplacement = [
-    "let __t2s=e=>{try{return typeof l_e==`function`?l_e(String(e||``)):String(e||``)}catch{return String(e||``)}},",
-    "__splitA=e=>{let t=[];for(let r of String(e||``).split(/[&,、/]|(?:\\s+(?:feat\\.?|ft\\.?|x|×|with)\\s+)/gi)){let i=r.trim();if(!i)continue;t.push(i);let a=i.replace(/[（(][^）)]*[）)]/g,` `).trim();a&&a!==i&&t.push(a);for(let o of i.matchAll(/[（(]([^）)]+)[）)]/g)){let s=o[1].trim();s&&t.push(s)}}return[...new Set(t)]},",
-    "__maxSim=(e,t)=>{let r=0;for(let i of e)for(let a of t){let o=i.toLowerCase(),s=a.toLowerCase(),c=__t2s(i).toLowerCase(),d=__t2s(a).toLowerCase();r=Math.max(r,Yp(o,s),Yp(s,o),Yp(c,d),Yp(d,c))}return r};",
-    "if(l.length===0){let __sn=__t2s(n),__se=__t2s(e);if(__sn!==n||__se!==e){o=new URLSearchParams({artist_name:__sn,track_name:__se}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s);if(!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`)}}",
-    "if(l.length===0){if(!y7()?.showLyricsEvenIfInexact)return null;if(o=new URLSearchParams({q:`${t||e}`}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`);if(l.length===0&&t){if(o=new URLSearchParams({q:e}),s=`${this.baseUrl}/api/search?${o.toString()}`,c=await fetch(s),!c.ok)throw Error(`bad HTTPStatus(${c.statusText})`);if(l=await c.json(),!Array.isArray(l))throw Error(`Expected an array, instead got ${typeof l}`)}}",
-    "let u=[];for(let e of l){let{artistName:t}=e,r=__splitA(n),i=__splitA(t),s=__maxSim(r,i);if(s<=.9&&a&&a.length>0){let e=a.filter(e=>e&&e.toLowerCase()!==n.toLowerCase());e.length>0&&(s=Math.max(s,__maxSim(e.flatMap(__splitA),i)))}s<=.9||u.push(e)}",
-    "let __ok=u.filter(e=>Math.abs(e.duration-i)<=15),__nonInst=__ok.filter(e=>!e.instrumental);__nonInst.sort((e,t)=>{let r=(t.syncedLyrics?1:0)-(e.syncedLyrics?1:0);return r!==0?r:Math.abs(e.duration-i)-Math.abs(t.duration-i)});let d=__nonInst[0];if(!d)return null;",
-  ].join("");
-  patched = patched.slice(0, lrcIdx) + lrcReplacement + patched.slice(lrcIdx + lrcTarget.length);
+  patched = patched.slice(0, lrcIdx) + LRCLIB_MATCH_REPLACEMENT + patched.slice(lrcIdx + lrcTarget.length);
 
   // 3. Fix YTMusic intro placeholder duration (0 -> first line timeInMs, matching LRCLib)
   //    Original sets duration:0 on the synthetic 00:00.00 line, so it can never be "current" during the intro,
@@ -202,6 +215,27 @@ export function transformRendererSyncedLyricsCode(originalCode) {
     TRANSLATE_MODULE_REPLACEMENT +
     patched.slice(translateIdx + translateTarget.length);
 
+  // 6.5 Fix provider priority scoring (`fm`):
+  //     - Upstream gave YTMusic timed lyrics score 3 (lines:+2, YTMusic:+1, no plain lyrics:-1) vs LRCLib score 4
+  //       (lines:+2, plain lyrics:+1), unintentionally letting LRCLib beat YTMusic even on official Audio tracks.
+  //     - On Video/MV playback (`mediaType !== "AUDIO"`), prefer YTMusic's official static lyrics (score 5) over
+  //       LRCLib's audio-timed LRC (score 4) to avoid ~5-15s MV intro/outro sync drift and Romaji mismatches.
+  const scoreTarget =
+    "fm=e=>(Xp.lyrics[e].state===`done`?1:-1)+(Xp.lyrics[e].data?.lines?.length?2:-1)+(Xp.lyrics[e].data?.lines?.length&&e===Gp.YTMusic?1:0)+(Xp.lyrics[e].data?.lyrics?1:-1)";
+  const scoreIdx = patched.indexOf(scoreTarget);
+  if (scoreIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 synced-lyrics 选源打分 fm 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(scoreTarget, scoreIdx + 1) !== -1) {
+    throw new Error("renderer 中 synced-lyrics 选源打分 fm 注入点不唯一");
+  }
+  patched =
+    patched.slice(0, scoreIdx) +
+    PROVIDER_SCORE_REPLACEMENT +
+    patched.slice(scoreIdx + scoreTarget.length);
+
   // 7. Sync playback timestamp immediately on videoDataChange (eliminates up to 100ms stale timestamp on song switch / startup)
   const vdcTarget =
     "async videoDataChange(){this.updateTimestampInterval||=setInterval(()=>mNs((b7?.getCurrentTime()??0)*1e3),100),";
@@ -225,7 +259,7 @@ export function transformRendererSyncedLyricsCode(originalCode) {
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,lrcLibT2S:typeof l_e==`function`,initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
+      "gNs=e.ipc.invoke.bind(e.ipc,`synced-lyrics:fetch`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,ytmDirectBrowse:!0,ytmStaticOnVideo:!0,lrcLibT2S:typeof l_e==`function`,lrcLibNativeScript:!0,initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(`peard:update-song-info`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})" +
       patched.slice(startIdx + startTarget.length);
   }
 
