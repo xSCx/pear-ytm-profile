@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:49:57.158Z",
+  "updatedAt": "2026-12-30T13:50:29.971Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -92,6 +92,78 @@
       "detectedLanguage": "en",
       "lineCount": 12,
       "updatedAt": "2026-12-30T13:49:57.157Z"
+    },
+    "dtN5DJ9Gvh4": {
+      "title": "Overdose",
+      "artist": "なとり",
+      "lyricsHash": "ce1c0e919ed4363b",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 35,
+      "updatedAt": "2026-12-30T13:50:01.810Z"
+    },
+    "cXf3do6ltzU": {
+      "title": "Every Second",
+      "artist": "Mina Okabe",
+      "lyricsHash": "021b2d54f594a305",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 27,
+      "updatedAt": "2026-12-30T13:50:03.071Z"
+    },
+    "dUsKamvRToc": {
+      "title": "no more regrets",
+      "artist": "almost monday",
+      "lyricsHash": "080125c11cc1dacc",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 25,
+      "updatedAt": "2026-12-30T13:50:07.944Z"
+    },
+    "BI9HQCzpDgQ": {
+      "title": "Earrings",
+      "artist": "Malcolm Todd",
+      "lyricsHash": "68a50909a3d74787",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 13,
+      "updatedAt": "2026-12-30T13:50:16.638Z"
+    },
+    "JYHH0ogYN8M": {
+      "title": "Tieduprightnow",
+      "artist": "Parcels",
+      "lyricsHash": "68b982d950f3f720",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 17,
+      "updatedAt": "2026-12-30T13:50:18.011Z"
+    },
+    "fsGjRf-N71I": {
+      "title": "Man I Need",
+      "artist": "Olivia Dean",
+      "lyricsHash": "c24faec4f380a7d7",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 31,
+      "updatedAt": "2026-12-30T13:50:18.125Z"
+    },
+    "nUuhx0q6krU": {
+      "title": "once in a moon",
+      "artist": "Sarah Kang",
+      "lyricsHash": "b4836569c377e098",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 25,
+      "updatedAt": "2026-12-30T13:50:23.879Z"
+    },
+    "DdI598gKkKw": {
+      "title": "Apocalypse",
+      "artist": "Cigarettes After Sex",
+      "lyricsHash": "dfa852a1e4f73150",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 19,
+      "updatedAt": "2026-12-30T13:50:29.969Z"
     }
   },
   "hashes": {
@@ -160,6 +232,54 @@
       "artist": "Hotel Ugly",
       "videoId": "uWpitzx2QYk",
       "updatedAt": "2026-12-30T13:49:57.157Z"
+    },
+    "ce1c0e919ed4363b": {
+      "title": "Overdose",
+      "artist": "なとり",
+      "videoId": "dtN5DJ9Gvh4",
+      "updatedAt": "2026-12-30T13:50:01.810Z"
+    },
+    "021b2d54f594a305": {
+      "title": "Every Second",
+      "artist": "Mina Okabe",
+      "videoId": "cXf3do6ltzU",
+      "updatedAt": "2026-12-30T13:50:03.071Z"
+    },
+    "080125c11cc1dacc": {
+      "title": "no more regrets",
+      "artist": "almost monday",
+      "videoId": "dUsKamvRToc",
+      "updatedAt": "2026-12-30T13:50:07.944Z"
+    },
+    "68a50909a3d74787": {
+      "title": "Earrings",
+      "artist": "Malcolm Todd",
+      "videoId": "BI9HQCzpDgQ",
+      "updatedAt": "2026-12-30T13:50:16.638Z"
+    },
+    "68b982d950f3f720": {
+      "title": "Tieduprightnow",
+      "artist": "Parcels",
+      "videoId": "JYHH0ogYN8M",
+      "updatedAt": "2026-12-30T13:50:18.011Z"
+    },
+    "c24faec4f380a7d7": {
+      "title": "Man I Need",
+      "artist": "Olivia Dean",
+      "videoId": "fsGjRf-N71I",
+      "updatedAt": "2026-12-30T13:50:18.125Z"
+    },
+    "b4836569c377e098": {
+      "title": "once in a moon",
+      "artist": "Sarah Kang",
+      "videoId": "nUuhx0q6krU",
+      "updatedAt": "2026-12-30T13:50:23.879Z"
+    },
+    "dfa852a1e4f73150": {
+      "title": "Apocalypse",
+      "artist": "Cigarettes After Sex",
+      "videoId": "DdI598gKkKw",
+      "updatedAt": "2026-12-30T13:50:29.969Z"
     }
   }
 }
