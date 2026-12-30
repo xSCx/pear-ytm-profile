@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:51:48.799Z",
+  "updatedAt": "2026-12-30T13:59:35.285Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -326,6 +326,78 @@
       "detectedLanguage": "en",
       "lineCount": 24,
       "updatedAt": "2026-12-30T13:51:48.797Z"
+    },
+    "LTwFxTr07xo": {
+      "title": "Safeandsound",
+      "artist": "Parcels",
+      "lyricsHash": "28e09cb31f5a408f",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 28,
+      "updatedAt": "2026-12-30T13:59:08.756Z"
+    },
+    "GjUSuXcYM-k": {
+      "title": "South of the River",
+      "artist": "Tom Misch",
+      "lyricsHash": "b300067709af602a",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 16,
+      "updatedAt": "2026-12-30T13:59:09.954Z"
+    },
+    "YK7MEcvpHnA": {
+      "title": "告白 - kokuhaku",
+      "artist": "Ayumu Imazu",
+      "lyricsHash": "f6b105e65f90e7c1",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 31,
+      "updatedAt": "2026-12-30T13:59:10.580Z"
+    },
+    "5chu4S-eEZY": {
+      "title": "Do Well",
+      "artist": "SIRUP",
+      "lyricsHash": "549e4b40a3bef4e1",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 58,
+      "updatedAt": "2026-12-30T13:59:20.051Z"
+    },
+    "nggh05tQnSg": {
+      "title": "Cariño",
+      "artist": "The Marías",
+      "lyricsHash": "065acaa463c38cd7",
+      "provider": "LRCLib",
+      "detectedLanguage": "mixed",
+      "lineCount": 13,
+      "updatedAt": "2026-12-30T13:59:26.360Z"
+    },
+    "EsKnUN9e3xA": {
+      "title": "Have You Ever",
+      "artist": "mindfreakk!",
+      "lyricsHash": "5efe7d73050ad2c4",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 26,
+      "updatedAt": "2026-12-30T13:59:26.990Z"
+    },
+    "bVrW1eDMtL8": {
+      "title": "Wi Ing Wi Ing",
+      "artist": "HYUKOH",
+      "lyricsHash": "308f95884a2322fe",
+      "provider": "LRCLib",
+      "detectedLanguage": "ko",
+      "lineCount": 22,
+      "updatedAt": "2026-12-30T13:59:29.630Z"
+    },
+    "3Om6Ztel34Y": {
+      "title": "Bluebird",
+      "artist": "落日飞车 Sunset Rollercoaster",
+      "lyricsHash": "a027eb92ded447c9",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 22,
+      "updatedAt": "2026-12-30T13:59:35.281Z"
     }
   },
   "hashes": {
@@ -550,6 +622,54 @@
       "artist": "Dua Lipa / Grand Theft Auto VI",
       "videoId": "eqQRPRcoIYo",
       "updatedAt": "2026-12-30T13:51:48.797Z"
+    },
+    "28e09cb31f5a408f": {
+      "title": "Safeandsound",
+      "artist": "Parcels",
+      "videoId": "LTwFxTr07xo",
+      "updatedAt": "2026-12-30T13:59:08.756Z"
+    },
+    "b300067709af602a": {
+      "title": "South of the River",
+      "artist": "Tom Misch",
+      "videoId": "GjUSuXcYM-k",
+      "updatedAt": "2026-12-30T13:59:09.954Z"
+    },
+    "f6b105e65f90e7c1": {
+      "title": "告白 - kokuhaku",
+      "artist": "Ayumu Imazu",
+      "videoId": "YK7MEcvpHnA",
+      "updatedAt": "2026-12-30T13:59:10.580Z"
+    },
+    "549e4b40a3bef4e1": {
+      "title": "Do Well",
+      "artist": "SIRUP",
+      "videoId": "5chu4S-eEZY",
+      "updatedAt": "2026-12-30T13:59:20.051Z"
+    },
+    "065acaa463c38cd7": {
+      "title": "Cariño",
+      "artist": "The Marías",
+      "videoId": "nggh05tQnSg",
+      "updatedAt": "2026-12-30T13:59:26.360Z"
+    },
+    "5efe7d73050ad2c4": {
+      "title": "Have You Ever",
+      "artist": "mindfreakk!",
+      "videoId": "EsKnUN9e3xA",
+      "updatedAt": "2026-12-30T13:59:26.990Z"
+    },
+    "308f95884a2322fe": {
+      "title": "Wi Ing Wi Ing",
+      "artist": "HYUKOH",
+      "videoId": "bVrW1eDMtL8",
+      "updatedAt": "2026-12-30T13:59:29.630Z"
+    },
+    "a027eb92ded447c9": {
+      "title": "Bluebird",
+      "artist": "落日飞车 Sunset Rollercoaster",
+      "videoId": "3Om6Ztel34Y",
+      "updatedAt": "2026-12-30T13:59:35.281Z"
     }
   }
 }
