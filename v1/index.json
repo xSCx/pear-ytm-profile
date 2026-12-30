@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:59:35.285Z",
+  "updatedAt": "2026-12-30T13:59:47.474Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -398,6 +398,33 @@
       "detectedLanguage": "en",
       "lineCount": 22,
       "updatedAt": "2026-12-30T13:59:35.281Z"
+    },
+    "W2j8FwONhk4": {
+      "title": "still love you (todavía)",
+      "artist": "The Two Lips",
+      "lyricsHash": "64849dcc633cc9ba",
+      "provider": "LRCLib",
+      "detectedLanguage": "mixed",
+      "lineCount": 19,
+      "updatedAt": "2026-12-30T13:59:40.033Z"
+    },
+    "PDAgdcw4VJI": {
+      "title": "今夜雪糕",
+      "artist": "my little airport",
+      "lyricsHash": "2c004f1a1f752365",
+      "provider": "LRCLib",
+      "detectedLanguage": "mixed",
+      "lineCount": 21,
+      "updatedAt": "2026-12-30T13:59:40.035Z"
+    },
+    "z8WaWyJDVjo": {
+      "title": "旅路 - Tabiji",
+      "artist": "Fujii Kaze",
+      "lyricsHash": "57ccb0b444d76dd1",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 41,
+      "updatedAt": "2026-12-30T13:59:47.471Z"
     }
   },
   "hashes": {
@@ -670,6 +697,24 @@
       "artist": "落日飞车 Sunset Rollercoaster",
       "videoId": "3Om6Ztel34Y",
       "updatedAt": "2026-12-30T13:59:35.281Z"
+    },
+    "64849dcc633cc9ba": {
+      "title": "still love you (todavía)",
+      "artist": "The Two Lips",
+      "videoId": "W2j8FwONhk4",
+      "updatedAt": "2026-12-30T13:59:40.033Z"
+    },
+    "2c004f1a1f752365": {
+      "title": "今夜雪糕",
+      "artist": "my little airport",
+      "videoId": "PDAgdcw4VJI",
+      "updatedAt": "2026-12-30T13:59:40.035Z"
+    },
+    "57ccb0b444d76dd1": {
+      "title": "旅路 - Tabiji",
+      "artist": "Fujii Kaze",
+      "videoId": "z8WaWyJDVjo",
+      "updatedAt": "2026-12-30T13:59:47.471Z"
     }
   }
 }
