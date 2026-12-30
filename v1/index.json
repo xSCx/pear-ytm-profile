@@ -1,16 +1,16 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:59:47.474Z",
+  "updatedAt": "2026-12-30T14:00:34.637Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
       "title": "踊り子",
       "artist": "Vaundy",
-      "lyricsHash": "b5b3ae7dc71adde7",
-      "provider": "YTMusic",
+      "lyricsHash": "6c4c5085a54ebe76",
+      "provider": "LRCLib",
       "detectedLanguage": "curated",
-      "lineCount": 22,
-      "updatedAt": "2026-12-30T13:47:14.887Z"
+      "lineCount": 23,
+      "updatedAt": "2026-12-30T14:00:34.631Z"
     },
     "Gp3FhOr3RVQ": {
       "title": "Waiting Is A Waste",
@@ -432,7 +432,7 @@
       "title": "踊り子",
       "artist": "Vaundy",
       "videoId": "CnlMTBwsBHs",
-      "updatedAt": "2026-12-30T13:45:58.553Z"
+      "updatedAt": "2026-12-30T14:00:34.631Z"
     },
     "3481c7bf60a26313": {
       "title": "Waiting Is A Waste",
