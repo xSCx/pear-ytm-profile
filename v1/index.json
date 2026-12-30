@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:45:00.371Z",
+  "updatedAt": "2026-12-30T13:45:58.559Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -10,7 +10,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "curated",
       "lineCount": 23,
-      "updatedAt": "2026-12-30T13:45:00.369Z"
+      "updatedAt": "2026-12-30T13:45:58.553Z"
     }
   },
   "hashes": {
@@ -18,7 +18,7 @@
       "title": "踊り子",
       "artist": "Vaundy",
       "videoId": "CnlMTBwsBHs",
-      "updatedAt": "2026-12-30T13:45:00.369Z"
+      "updatedAt": "2026-12-30T13:45:58.553Z"
     }
   }
 }
