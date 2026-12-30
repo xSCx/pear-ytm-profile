@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:50:29.971Z",
+  "updatedAt": "2026-12-30T13:51:05.848Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -164,6 +164,78 @@
       "detectedLanguage": "en",
       "lineCount": 19,
       "updatedAt": "2026-12-30T13:50:29.969Z"
+    },
+    "9GAYTFWrei4": {
+      "title": "Lover Boy",
+      "artist": "Phum Viphurit",
+      "lyricsHash": "4681cee5e2560b4f",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 18,
+      "updatedAt": "2026-12-30T13:50:34.611Z"
+    },
+    "qEYx_jKc4Ns": {
+      "title": "Shampoo",
+      "artist": "Greg Shilling",
+      "lyricsHash": "1b9365369557bda4",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 39,
+      "updatedAt": "2026-12-30T13:50:35.530Z"
+    },
+    "Mw5mAozjC6M": {
+      "title": "Strawberries & Cigarettes",
+      "artist": "Troye Sivan",
+      "lyricsHash": "26337883829deca8",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 39,
+      "updatedAt": "2026-12-30T13:50:41.058Z"
+    },
+    "fMVzdXaVsRQ": {
+      "title": "Tangerine",
+      "artist": "Greg Shilling",
+      "lyricsHash": "f04e393063ed0f75",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 23,
+      "updatedAt": "2026-12-30T13:50:49.177Z"
+    },
+    "qiREsMOe1_o": {
+      "title": "I Love You So (Acoustic)",
+      "artist": "The Walters",
+      "lyricsHash": "3a8764bd446dc0ae",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 15,
+      "updatedAt": "2026-12-30T13:50:51.198Z"
+    },
+    "o72sI0VOyUU": {
+      "title": "Somewhere",
+      "artist": "tiny yawn",
+      "lyricsHash": "73762d16969605b2",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 13,
+      "updatedAt": "2026-12-30T13:50:54.067Z"
+    },
+    "-niL7zZVV6k": {
+      "title": "今天沒大麻在身",
+      "artist": "my little airport",
+      "lyricsHash": "ffbda35e935ab228",
+      "provider": "YTMusic",
+      "detectedLanguage": "mixed",
+      "lineCount": 13,
+      "updatedAt": "2026-12-30T13:50:55.706Z"
+    },
+    "shWEmuvTwac": {
+      "title": "Tuesday",
+      "artist": "CORAL",
+      "lyricsHash": "6600208fc9d5e43e",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 22,
+      "updatedAt": "2026-12-30T13:51:05.845Z"
     }
   },
   "hashes": {
@@ -280,6 +352,54 @@
       "artist": "Cigarettes After Sex",
       "videoId": "DdI598gKkKw",
       "updatedAt": "2026-12-30T13:50:29.969Z"
+    },
+    "4681cee5e2560b4f": {
+      "title": "Lover Boy",
+      "artist": "Phum Viphurit",
+      "videoId": "9GAYTFWrei4",
+      "updatedAt": "2026-12-30T13:50:34.611Z"
+    },
+    "1b9365369557bda4": {
+      "title": "Shampoo",
+      "artist": "Greg Shilling",
+      "videoId": "qEYx_jKc4Ns",
+      "updatedAt": "2026-12-30T13:50:35.530Z"
+    },
+    "26337883829deca8": {
+      "title": "Strawberries & Cigarettes",
+      "artist": "Troye Sivan",
+      "videoId": "Mw5mAozjC6M",
+      "updatedAt": "2026-12-30T13:50:41.058Z"
+    },
+    "f04e393063ed0f75": {
+      "title": "Tangerine",
+      "artist": "Greg Shilling",
+      "videoId": "fMVzdXaVsRQ",
+      "updatedAt": "2026-12-30T13:50:49.177Z"
+    },
+    "3a8764bd446dc0ae": {
+      "title": "I Love You So (Acoustic)",
+      "artist": "The Walters",
+      "videoId": "qiREsMOe1_o",
+      "updatedAt": "2026-12-30T13:50:51.198Z"
+    },
+    "73762d16969605b2": {
+      "title": "Somewhere",
+      "artist": "tiny yawn",
+      "videoId": "o72sI0VOyUU",
+      "updatedAt": "2026-12-30T13:50:54.067Z"
+    },
+    "ffbda35e935ab228": {
+      "title": "今天沒大麻在身",
+      "artist": "my little airport",
+      "videoId": "-niL7zZVV6k",
+      "updatedAt": "2026-12-30T13:50:55.706Z"
+    },
+    "6600208fc9d5e43e": {
+      "title": "Tuesday",
+      "artist": "CORAL",
+      "videoId": "shWEmuvTwac",
+      "updatedAt": "2026-12-30T13:51:05.845Z"
     }
   }
 }
