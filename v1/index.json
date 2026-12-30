@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:47:14.892Z",
+  "updatedAt": "2026-12-30T13:49:57.158Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -20,6 +20,78 @@
       "detectedLanguage": "en",
       "lineCount": 22,
       "updatedAt": "2026-12-30T13:46:34.247Z"
+    },
+    "eVRbaYq5Aw4": {
+      "title": "Sunsetz",
+      "artist": "Cigarettes After Sex",
+      "lyricsHash": "f7a7dd6f027741ab",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 15,
+      "updatedAt": "2026-12-30T13:49:28.093Z"
+    },
+    "L3XPdkm2F9Q": {
+      "title": "独り言 - Hitori Goto",
+      "artist": "Asagaya Romantics",
+      "lyricsHash": "960143939d82c376",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 15,
+      "updatedAt": "2026-12-30T13:49:29.609Z"
+    },
+    "7WXXaIz3uds": {
+      "title": "Amoeba",
+      "artist": "Clairo",
+      "lyricsHash": "626d0b7c1617f8ba",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 21,
+      "updatedAt": "2026-12-30T13:49:31.161Z"
+    },
+    "3xYAQkCy8PA": {
+      "title": "Who's Got You Singing Again",
+      "artist": "Prep",
+      "lyricsHash": "b72123ee4fbc56bb",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 25,
+      "updatedAt": "2026-12-30T13:49:34.272Z"
+    },
+    "1vfzGZiKE94": {
+      "title": "Jenny",
+      "artist": "Goodmorning Pancake",
+      "lyricsHash": "60dbd5494911c8bc",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 31,
+      "updatedAt": "2026-12-30T13:49:44.382Z"
+    },
+    "ltxmyVTbKeQ": {
+      "title": "Estrelar",
+      "artist": "Marcos Valle",
+      "lyricsHash": "9a8365186c921295",
+      "provider": "YTMusic",
+      "detectedLanguage": "pt",
+      "lineCount": 34,
+      "updatedAt": "2026-12-30T13:49:45.655Z"
+    },
+    "io9dufVkC8E": {
+      "title": "more than words",
+      "artist": "Hitsujibungaku",
+      "lyricsHash": "1c0f2a577706a49b",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 40,
+      "updatedAt": "2026-12-30T13:49:51.333Z"
+    },
+    "uWpitzx2QYk": {
+      "title": "Is there free breakfast here?",
+      "artist": "Hotel Ugly",
+      "lyricsHash": "67fd4d9594e29ffa",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 12,
+      "updatedAt": "2026-12-30T13:49:57.157Z"
     }
   },
   "hashes": {
@@ -40,6 +112,54 @@
       "artist": "Vaundy",
       "videoId": "CnlMTBwsBHs",
       "updatedAt": "2026-12-30T13:47:14.887Z"
+    },
+    "f7a7dd6f027741ab": {
+      "title": "Sunsetz",
+      "artist": "Cigarettes After Sex",
+      "videoId": "eVRbaYq5Aw4",
+      "updatedAt": "2026-12-30T13:49:28.093Z"
+    },
+    "960143939d82c376": {
+      "title": "独り言 - Hitori Goto",
+      "artist": "Asagaya Romantics",
+      "videoId": "L3XPdkm2F9Q",
+      "updatedAt": "2026-12-30T13:49:29.609Z"
+    },
+    "626d0b7c1617f8ba": {
+      "title": "Amoeba",
+      "artist": "Clairo",
+      "videoId": "7WXXaIz3uds",
+      "updatedAt": "2026-12-30T13:49:31.161Z"
+    },
+    "b72123ee4fbc56bb": {
+      "title": "Who's Got You Singing Again",
+      "artist": "Prep",
+      "videoId": "3xYAQkCy8PA",
+      "updatedAt": "2026-12-30T13:49:34.272Z"
+    },
+    "60dbd5494911c8bc": {
+      "title": "Jenny",
+      "artist": "Goodmorning Pancake",
+      "videoId": "1vfzGZiKE94",
+      "updatedAt": "2026-12-30T13:49:44.382Z"
+    },
+    "9a8365186c921295": {
+      "title": "Estrelar",
+      "artist": "Marcos Valle",
+      "videoId": "ltxmyVTbKeQ",
+      "updatedAt": "2026-12-30T13:49:45.655Z"
+    },
+    "1c0f2a577706a49b": {
+      "title": "more than words",
+      "artist": "Hitsujibungaku",
+      "videoId": "io9dufVkC8E",
+      "updatedAt": "2026-12-30T13:49:51.333Z"
+    },
+    "67fd4d9594e29ffa": {
+      "title": "Is there free breakfast here?",
+      "artist": "Hotel Ugly",
+      "videoId": "uWpitzx2QYk",
+      "updatedAt": "2026-12-30T13:49:57.157Z"
     }
   }
 }
