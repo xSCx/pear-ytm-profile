@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:51:05.848Z",
+  "updatedAt": "2026-12-30T13:51:41.024Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -236,6 +236,78 @@
       "detectedLanguage": "en",
       "lineCount": 22,
       "updatedAt": "2026-12-30T13:51:05.845Z"
+    },
+    "-K9VwBEOI-Q": {
+      "title": "I Ain't Worried",
+      "artist": "OneRepublic",
+      "lyricsHash": "a113f9ae78e38123",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 21,
+      "updatedAt": "2026-12-30T13:51:10.646Z"
+    },
+    "0hNbZYkZpAE": {
+      "title": "シェイプシフター",
+      "artist": "This is LAST",
+      "lyricsHash": "f2da00b1f1bac313",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 35,
+      "updatedAt": "2026-12-30T13:51:13.251Z"
+    },
+    "7nVctvQVz0U": {
+      "title": "The Fate of Ophelia",
+      "artist": "Taylor Swift",
+      "lyricsHash": "99e362dbfd4431e6",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 40,
+      "updatedAt": "2026-12-30T13:51:14.522Z"
+    },
+    "i3j4sbOtlFw": {
+      "title": "为你写的歌",
+      "artist": "方大同",
+      "lyricsHash": "dce45fba2417e010",
+      "provider": "YTMusic",
+      "detectedLanguage": "mixed",
+      "lineCount": 29,
+      "updatedAt": "2026-12-30T13:51:27.331Z"
+    },
+    "0t0HtFYjcU8": {
+      "title": "NIGHT DANCER",
+      "artist": "imase",
+      "lyricsHash": "b95570914ae5af43",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 33,
+      "updatedAt": "2026-12-30T13:51:27.940Z"
+    },
+    "p-abNGP1BK4": {
+      "title": "I Will (Remastered 2009)",
+      "artist": "The Beatles",
+      "lyricsHash": "d3936bdbff413eea",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 21,
+      "updatedAt": "2026-12-30T13:51:28.182Z"
+    },
+    "jcKUEQMCqYc": {
+      "title": "mosi mosi?",
+      "artist": "楽音",
+      "lyricsHash": "b3da31ae1f658f74",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 43,
+      "updatedAt": "2026-12-30T13:51:35.249Z"
+    },
+    "CYsMDbJz1D4": {
+      "title": "深夜浪漫",
+      "artist": "张蔓姿",
+      "lyricsHash": "4c85b0559e71cecd",
+      "provider": "YTMusic",
+      "detectedLanguage": "mixed",
+      "lineCount": 24,
+      "updatedAt": "2026-12-30T13:51:41.022Z"
     }
   },
   "hashes": {
@@ -400,6 +472,54 @@
       "artist": "CORAL",
       "videoId": "shWEmuvTwac",
       "updatedAt": "2026-12-30T13:51:05.845Z"
+    },
+    "a113f9ae78e38123": {
+      "title": "I Ain't Worried",
+      "artist": "OneRepublic",
+      "videoId": "-K9VwBEOI-Q",
+      "updatedAt": "2026-12-30T13:51:10.646Z"
+    },
+    "f2da00b1f1bac313": {
+      "title": "シェイプシフター",
+      "artist": "This is LAST",
+      "videoId": "0hNbZYkZpAE",
+      "updatedAt": "2026-12-30T13:51:13.251Z"
+    },
+    "99e362dbfd4431e6": {
+      "title": "The Fate of Ophelia",
+      "artist": "Taylor Swift",
+      "videoId": "7nVctvQVz0U",
+      "updatedAt": "2026-12-30T13:51:14.522Z"
+    },
+    "dce45fba2417e010": {
+      "title": "为你写的歌",
+      "artist": "方大同",
+      "videoId": "i3j4sbOtlFw",
+      "updatedAt": "2026-12-30T13:51:27.331Z"
+    },
+    "b95570914ae5af43": {
+      "title": "NIGHT DANCER",
+      "artist": "imase",
+      "videoId": "0t0HtFYjcU8",
+      "updatedAt": "2026-12-30T13:51:27.940Z"
+    },
+    "d3936bdbff413eea": {
+      "title": "I Will (Remastered 2009)",
+      "artist": "The Beatles",
+      "videoId": "p-abNGP1BK4",
+      "updatedAt": "2026-12-30T13:51:28.182Z"
+    },
+    "b3da31ae1f658f74": {
+      "title": "mosi mosi?",
+      "artist": "楽音",
+      "videoId": "jcKUEQMCqYc",
+      "updatedAt": "2026-12-30T13:51:35.249Z"
+    },
+    "4c85b0559e71cecd": {
+      "title": "深夜浪漫",
+      "artist": "张蔓姿",
+      "videoId": "CYsMDbJz1D4",
+      "updatedAt": "2026-12-30T13:51:41.022Z"
     }
   }
 }
