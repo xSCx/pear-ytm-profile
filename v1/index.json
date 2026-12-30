@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T13:51:41.024Z",
+  "updatedAt": "2026-12-30T13:51:48.799Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -308,6 +308,24 @@
       "detectedLanguage": "mixed",
       "lineCount": 24,
       "updatedAt": "2026-12-30T13:51:41.022Z"
+    },
+    "JWxoRY7AFSw": {
+      "title": "Flower In A Hurricane [From GTAVI: Original Score]（合作音乐人：King Gizzard & The Lizard Wizard）",
+      "artist": "Justice / Tame Impala / SZA / Grand Theft Auto VI",
+      "lyricsHash": "bd63cc4de28519b2",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 17,
+      "updatedAt": "2026-12-30T13:51:45.680Z"
+    },
+    "eqQRPRcoIYo": {
+      "title": "Go Easy (from GTAVI: The Album)",
+      "artist": "Dua Lipa / Grand Theft Auto VI",
+      "lyricsHash": "3fee4e9ce84a453c",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 24,
+      "updatedAt": "2026-12-30T13:51:48.797Z"
     }
   },
   "hashes": {
@@ -520,6 +538,18 @@
       "artist": "张蔓姿",
       "videoId": "CYsMDbJz1D4",
       "updatedAt": "2026-12-30T13:51:41.022Z"
+    },
+    "bd63cc4de28519b2": {
+      "title": "Flower In A Hurricane [From GTAVI: Original Score]（合作音乐人：King Gizzard & The Lizard Wizard）",
+      "artist": "Justice / Tame Impala / SZA / Grand Theft Auto VI",
+      "videoId": "JWxoRY7AFSw",
+      "updatedAt": "2026-12-30T13:51:45.680Z"
+    },
+    "3fee4e9ce84a453c": {
+      "title": "Go Easy (from GTAVI: The Album)",
+      "artist": "Dua Lipa / Grand Theft Auto VI",
+      "videoId": "eqQRPRcoIYo",
+      "updatedAt": "2026-12-30T13:51:48.797Z"
     }
   }
 }
