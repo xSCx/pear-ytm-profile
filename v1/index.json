@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-31T03:03:43.550Z",
+  "updatedAt": "2026-12-31T03:04:08.805Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -433,7 +433,16 @@
       "provider": "YTMusic",
       "detectedLanguage": "en",
       "lineCount": 25,
-      "updatedAt": "2026-12-31T02:19:40.969Z"
+      "updatedAt": "2026-12-31T02:02:25.435Z"
+    },
+    "6jp4FZsMxb4": {
+      "title": "真っ白 - masshiro (pure white)",
+      "artist": "Fujii Kaze",
+      "lyricsHash": "140099cbeacf767e",
+      "provider": "YTMusic",
+      "detectedLanguage": "ja",
+      "lineCount": 28,
+      "updatedAt": "2026-12-31T02:19:33.989Z"
     },
     "GPMKHEAcnds": {
       "title": "Meant 4 Me",
@@ -442,16 +451,7 @@
       "provider": "YTMusic",
       "detectedLanguage": "en",
       "lineCount": 35,
-      "updatedAt": "2026-12-31T02:34:45.103Z"
-    },
-    "_pwPm_VHWHU": {
-      "title": "Honeypie",
-      "artist": "JAWNY",
-      "lyricsHash": "40250fc73131a891",
-      "provider": "YTMusic",
-      "detectedLanguage": "en",
-      "lineCount": 15,
-      "updatedAt": "2026-12-31T02:40:10.298Z"
+      "updatedAt": "2026-12-31T02:34:48.957Z"
     },
     "8tMKanAqkbc": {
       "title": "Sit Next to Me",
@@ -460,7 +460,7 @@
       "provider": "YTMusic",
       "detectedLanguage": "en",
       "lineCount": 37,
-      "updatedAt": "2026-12-31T02:40:12.393Z"
+      "updatedAt": "2026-12-31T03:03:34.969Z"
     },
     "GcUH-NTqkMg": {
       "title": "Years Don't Lie",
@@ -469,7 +469,16 @@
       "provider": "YTMusic",
       "detectedLanguage": "en",
       "lineCount": 34,
-      "updatedAt": "2026-12-31T03:03:25.759Z"
+      "updatedAt": "2026-12-31T03:03:50.542Z"
+    },
+    "5uBQxIP_I28": {
+      "title": "日本ロマンチック街道 - Romantic Blues",
+      "artist": "sucola",
+      "lyricsHash": "0ca22ce92205592a",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 25,
+      "updatedAt": "2026-12-31T03:03:53.931Z"
     },
     "e-2aoz_Um10": {
       "title": "Feel It Still",
@@ -478,7 +487,7 @@
       "provider": "YTMusic",
       "detectedLanguage": "en",
       "lineCount": 26,
-      "updatedAt": "2026-12-31T03:03:43.548Z"
+      "updatedAt": "2026-12-31T03:04:08.800Z"
     }
   },
   "hashes": {
@@ -774,37 +783,43 @@
       "title": "Calling After Me",
       "artist": "Wallows",
       "videoId": "c0bM0dR197s",
-      "updatedAt": "2026-12-31T02:19:40.969Z"
+      "updatedAt": "2026-12-31T02:02:25.435Z"
+    },
+    "140099cbeacf767e": {
+      "title": "真っ白 - masshiro (pure white)",
+      "artist": "Fujii Kaze",
+      "videoId": "6jp4FZsMxb4",
+      "updatedAt": "2026-12-31T02:19:33.989Z"
     },
     "4d426b32810c21a0": {
       "title": "Meant 4 Me",
       "artist": "Greg Shilling",
       "videoId": "GPMKHEAcnds",
-      "updatedAt": "2026-12-31T02:34:45.103Z"
-    },
-    "40250fc73131a891": {
-      "title": "Honeypie",
-      "artist": "JAWNY",
-      "videoId": "_pwPm_VHWHU",
-      "updatedAt": "2026-12-31T02:40:10.298Z"
+      "updatedAt": "2026-12-31T02:34:48.957Z"
     },
     "1e2b20e248bb633b": {
       "title": "Sit Next to Me",
       "artist": "Foster The People",
       "videoId": "8tMKanAqkbc",
-      "updatedAt": "2026-12-31T02:40:12.393Z"
+      "updatedAt": "2026-12-31T03:03:34.969Z"
     },
     "c8e665d50566d836": {
       "title": "Years Don't Lie",
       "artist": "PREP",
       "videoId": "GcUH-NTqkMg",
-      "updatedAt": "2026-12-31T03:03:25.759Z"
+      "updatedAt": "2026-12-31T03:03:50.542Z"
+    },
+    "0ca22ce92205592a": {
+      "title": "日本ロマンチック街道 - Romantic Blues",
+      "artist": "sucola",
+      "videoId": "5uBQxIP_I28",
+      "updatedAt": "2026-12-31T03:03:53.931Z"
     },
     "446336d79ea7c2a7": {
       "title": "Feel It Still",
       "artist": "Portugal. The Man",
       "videoId": "e-2aoz_Um10",
-      "updatedAt": "2026-12-31T03:03:43.548Z"
+      "updatedAt": "2026-12-31T03:04:08.800Z"
     }
   }
 }
