@@ -144,17 +144,23 @@ export function transformRendererSyncedLyricsCode(originalCode, opts = {}) {
     ytmIntroReplacement +
     patched.slice(ytmIntroIdx + ytmIntroTarget.length);
 
-  // 4. Fix upstream virtua (_de / bde) permanent scroll-offset drift (`g` leak):
+  // 4. Fix upstream virtua (_de / bde / wde) permanent scroll-offset drift (`g` leak) & post-scroll click lock:
   //    - During smooth scrollToIndex (`b && y === vf`), item-size changes accumulate into `g`,
   //      and `$getItemOffset(i)` returns `n(i) - g`.
   //    - Because `case 1` never sets `v` while `y === vf`, `case 2` (`scrollEnd`) previously checked `v !== hf`
   //      and skipped flushing `g`, permanently leaking `g` across songs (pushing row 0/1 down into middle/bottom).
   //    - Worse, when smooth scrollToIndex is called while already clamped at maxScroll (end of song) or 0,
   //      no DOM `scroll` event fires so `case 2` never runs, leaving `b` & `y === vf` stuck until next track load.
+  //    - Conversely, `case 2` MUST still emit bit 1 (`x += 1`) when `v !== hf` (manual scroll end) or `b` is cleared,
+  //      otherwise SolidJS `VList` never refreshes `$isScrolling()` / overscan range and stays permanently stuck
+  //      with `pointer-events: none` after any manual scroll on macOS/Windows (where `g === 0`).
+  //    - Also remove `"pointer-events": m() ? "none" : void 0` on `VList` inner container (`wde`) so clicking
+  //      a lyric line to seek works immediately during/right after scrolling (no 150ms scrollEnd deadzone).
   //    Fix:
-  //    (a) Flush `g` whenever `g !== 0` in `case 2` (not only `v !== hf`).
+  //    (a) Flush `g` and notify subscribers (`x += 1`) whenever `v !== hf || g || b` in `case 2`.
   //    (b) On instant scroll (`!smooth`), clear stale `b` and zero pending `g`/`h` in `case 8`.
   //    (c) Always arm `bde`'s `scrollEnd` timer `b()` in `_scroll` so clamped scrolls still clean up `y`/`b`/`g`.
+  //    (d) Drop `pointer-events: none` while scrolling in `wde`.
   const virtuaCase2Target = "case 2:x=8,v!==hf&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;";
   const virtuaCase2Idx = patched.indexOf(virtuaCase2Target);
   if (virtuaCase2Idx === -1) {
@@ -165,7 +171,8 @@ export function transformRendererSyncedLyricsCode(originalCode, opts = {}) {
   if (patched.indexOf(virtuaCase2Target, virtuaCase2Idx + 1) !== -1) {
     throw new Error("renderer 中 virtua scrollEnd (case 2) 注入点不唯一");
   }
-  const virtuaCase2Replacement = "case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;";
+  const virtuaCase2Replacement =
+    "case 2:x=8,(v!==hf||g||b)&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;";
   patched =
     patched.slice(0, virtuaCase2Idx) +
     virtuaCase2Replacement +
@@ -203,6 +210,23 @@ export function transformRendererSyncedLyricsCode(originalCode, opts = {}) {
     patched.slice(0, virtuaScrollIdx) +
     virtuaScrollReplacement +
     patched.slice(virtuaScrollIdx + virtuaScrollTarget.length);
+
+  const virtuaPointerEventsTarget =
+    'height:r?`100%`:h()+`px`,"pointer-events":m()?`none`:void 0';
+  const virtuaPointerEventsIdx = patched.indexOf(virtuaPointerEventsTarget);
+  if (virtuaPointerEventsIdx === -1) {
+    throw new Error(
+      "未能定位 renderer 中的 virtua pointer-events 注入点（仅保证支持 Pear Desktop 3.12.1）"
+    );
+  }
+  if (patched.indexOf(virtuaPointerEventsTarget, virtuaPointerEventsIdx + 1) !== -1) {
+    throw new Error("renderer 中 virtua pointer-events 注入点不唯一");
+  }
+  const virtuaPointerEventsReplacement = "height:r?`100%`:h()+`px`";
+  patched =
+    patched.slice(0, virtuaPointerEventsIdx) +
+    virtuaPointerEventsReplacement +
+    patched.slice(virtuaPointerEventsIdx + virtuaPointerEventsTarget.length);
 
   // 5. Fix intermittent initial scroll drift / missed first line on open, tab switch, song change, and async translation resize:
   //    - Never call scrollToIndex(..., { align: 'center' }) while VList viewportSize === 0 (avoids positive +60/+140px offset before ResizeObserver).
@@ -307,7 +331,7 @@ export function transformRendererSyncedLyricsCode(originalCode, opts = {}) {
   if (startIdx !== -1 && patched.indexOf(startTarget, startIdx + 1) === -1) {
     patched =
       patched.slice(0, startIdx) +
-      `gNs=e.ipc.invoke.bind(e.ipc,\`synced-lyrics:fetch\`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,ytmDirectBrowse:!0,ytmStaticOnVideo:!0,lrcLibT2S:typeof l_e==\`function\`,lrcLibNativeScript:!0,cloudTranslations:!0,customTranslationsCount:${buildCustomTranslationEntries(customTranslations).length},initialScrollFix:!0,virtuaOffsetLeakFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(\`peard:update-song-info\`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})` +
+      `gNs=e.ipc.invoke.bind(e.ipc,\`synced-lyrics:fetch\`),window.__ytmSyncedLyricsPatch={patched:!0,ytmProxyViaIpc:!0,ytmDirectBrowse:!0,ytmStaticOnVideo:!0,lrcLibT2S:typeof l_e==\`function\`,lrcLibNativeScript:!0,cloudTranslations:!0,customTranslationsCount:${buildCustomTranslationEntries(customTranslations).length},initialScrollFix:!0,virtuaOffsetLeakFix:!0,virtuaClickSeekFix:!0,translateBatchResilienceFix:!0},dNs(await e.getConfig()),e.ipc.on(\`peard:update-song-info\`,e=>{b7&&mNs((b7.getCurrentTime?.()??0)*1e3),pge(e)})` +
       patched.slice(startIdx + startTarget.length);
   }
 

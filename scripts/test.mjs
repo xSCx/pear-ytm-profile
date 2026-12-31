@@ -136,6 +136,7 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("lrcLibNativeScript:!0"));
     assert.ok(rendererCode.includes("initialScrollFix:!0"));
     assert.ok(rendererCode.includes("virtuaOffsetLeakFix:!0"));
+    assert.ok(rendererCode.includes("virtuaClickSeekFix:!0"));
     assert.ok(rendererCode.includes("translateBatchResilienceFix:!0"));
     assert.ok(rendererCode.includes("__shouldSkipTrans="));
     assert.ok(rendererCode.includes("__txOverride=new Map("));
@@ -146,9 +147,16 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("music.youtube.com/youtubei/v1/browse?prettyPrint=false"));
     assert.ok(rendererCode.includes("__extractAltCjk="));
     assert.ok(rendererCode.includes("singleClickPrevious:!0"));
-    assert.ok(rendererCode.includes("case 2:x=8,g&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;"));
+    assert.ok(
+      rendererCode.includes("case 2:x=8,(v!==hf||g||b)&&(h+=g,g=0,x+=1),v=hf,y=_f,b=null;break;")
+    );
     assert.ok(rendererCode.includes("case 8:y=vf,r&&(b=null,(g||h)&&(g=0,h=0,x+=1));break;"));
     assert.ok(rendererCode.includes("e.$update(8,!r),i(g(n()),r),b()"));
+    assert.equal(
+      rendererCode.includes('height:r?`100%`:h()+`px`,"pointer-events":m()?`none`:void 0'),
+      false,
+      "VList inner container must not apply pointer-events:none during scroll"
+    );
     assert.ok(rendererCode.includes("duration:c[0].timeInMs"));
     assert.ok(rendererCode.includes("onResize:__onVListResize"));
     assert.ok(rendererCode.includes("e<0||t.timeInMs>e"));
@@ -156,8 +164,74 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("__t2s"));
     new vm.Script(rendererCode, { filename: "youtube-music.iife.js" });
 
+    // Execute the actual patched virtua store (_de + vde) to verify both:
+    // (1) manual scroll -> scrollEnd emits state update bit 1 so VList clears scrolling state & overscan
+    // (2) smooth scrollToIndex with item resize -> scrollEnd still flushes `g` into `h` without leaking offset
+    const vStart = rendererCode.indexOf("{min:df,max:ff");
+    const vEnd = rendererCode.indexOf("yde=e=>{");
+    assert.ok(vStart !== -1 && vEnd > vStart, "Should locate patched virtua store slice");
+    const vSandbox = {
+      Math,
+      Set,
+      Array,
+      Promise,
+      navigator: {
+        userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+        platform: "MacIntel",
+        maxTouchPoints: 0,
+      },
+      setTimeout,
+      clearTimeout,
+      queueMicrotask,
+    };
+    vm.createContext(vSandbox);
+    vm.runInContext(
+      `var ${rendererCode.slice(vStart, vEnd)} __virtuaExports = { _de, vde };`,
+      vSandbox
+    );
+    const { _de, vde } = vSandbox.__virtuaExports;
+    const resizer = vde(50, 60);
+    const store = _de(resizer, 0);
+    let stateNotifies = 0;
+    let observedScrolling = false;
+    store.$subscribe(1, () => {
+      stateNotifies++;
+      observedScrolling = store.$isScrolling();
+    });
+    store.$update(4, 500); // viewport = 500px
+    assert.equal(observedScrolling, false);
+
+    // 1. Manual scroll down then scrollEnd: subscriber bit 1 MUST fire on scrollEnd so observedScrolling returns to false
+    store.$update(1, 300);
+    assert.equal(observedScrolling, true);
+    const notifiesBeforeEnd = stateNotifies;
+    store.$update(2);
+    assert.equal(stateNotifies, notifiesBeforeEnd + 1, "scrollEnd after manual scroll must notify state subscriber");
+    assert.equal(observedScrolling, false, "observedScrolling must clear on scrollEnd");
+
+    // 2. Smooth scrollToIndex during item resize: `g` accumulates then flushes cleanly on scrollEnd (zero leak)
+    store.$update(9, 1200);
+    store.$update(8, false);
+    store.$update(3, [[0, 120]]); // +60px resize before anchor accumulates into `g`
+    assert.notEqual(store.$getItemOffset(0), 0, "Expected temporary g offset during smooth scroll resize");
+    const notifiesBeforeSmoothEnd = stateNotifies;
+    store.$update(2);
+    assert.equal(stateNotifies, notifiesBeforeSmoothEnd + 1, "scrollEnd after smooth scroll resize must notify state subscriber");
+    assert.equal(store.$getItemOffset(0), 0, "g must flush to 0 on scrollEnd so row 0 never drifts");
+    const [jumpDelta] = store._flushJump();
+    assert.equal(jumpDelta, 60, "Flushed g delta should move into pending jump h");
+
+    // 3. Instant scroll ($update(8, true)) clears stale jump target `b` and pending `g`/`h`
+    store.$update(9, 600);
+    store.$update(8, false);
+    store.$update(3, [[1, 100]]);
+    assert.notEqual(store.$getItemOffset(0), 0);
+    store.$update(8, true);
+    assert.equal(store.$getItemOffset(0), 0);
+    assert.equal(store._flushJump()[0], 0);
+
     console.log(
-      `[PASS] 原版 app.asar (v${version}) 临时副本重打包、SHA256 校验与 JS 语法验证通过 (${packRes.totalPackedFiles} files)`
+      `[PASS] 原版 app.asar (v${version}) 临时副本重打包、SHA256 校验、virtua 状态机回归与 JS 语法验证通过 (${packRes.totalPackedFiles} files)`
     );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
