@@ -6,7 +6,10 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { patchAsar, readAsarFile, readAsarHeader } from "../patches/asar-lib.mjs";
 import { findEqualizerMainEntry, PROFILE_PATCH_MARKER } from "../patches/equalizer.mjs";
-import { SINGLE_CLICK_PREVIOUS_INSTALLER } from "../patches/player-controls.mjs";
+import {
+  SINGLE_CLICK_PREVIOUS_INSTALLER,
+  SUPPRESS_LIKE_TOAST_INSTALLER,
+} from "../patches/player-controls.mjs";
 import {
   buildTranslateModuleReplacement,
   loadCustomTranslations,
@@ -125,6 +128,9 @@ function testAsarPatchOnTempCopy() {
     assert.ok(rendererCode.includes("__ytmEqState"));
     assert.ok(rendererCode.includes("__ytmSyncedLyricsPatch"));
     assert.ok(rendererCode.includes("__ytmPreviousTrackPatch"));
+    assert.ok(rendererCode.includes("__ytmLikeToastPatch"));
+    assert.ok(rendererCode.includes("suppressLikeSavedToast:!0"));
+    assert.ok(rendererCode.includes("suppressUnlikeToast:!0"));
     assert.ok(rendererCode.includes("ytmDirectBrowse:!0"));
     assert.ok(rendererCode.includes("ytmStaticOnVideo:!0"));
     assert.ok(rendererCode.includes("lrcLibNativeScript:!0"));
@@ -982,6 +988,247 @@ async function testSingleClickPreviousButton() {
   console.log("[PASS] 上一曲按钮单击直切（含 Shadow DOM、队列回退与首曲回开头）单测通过");
 }
 
+async function testSuppressLikeSavedToast() {
+  function setupToastEnv({ mountPopupLate = false } = {}) {
+    const ytActionListeners = [];
+    let popupEl = null;
+    const ensureCalls = [];
+    let observerCallback = null;
+    let observerDisconnected = false;
+
+    const makePopupEl = () => ({
+      inst: {
+        ensurePopup_(action, target) {
+          ensureCalls.push({ action, target });
+          return Promise.resolve({ popup: { opened: false }, rendererName: "ytmusic-notification-action-renderer" });
+        },
+      },
+    });
+    if (!mountPopupLate) popupEl = makePopupEl();
+
+    const sandbox = {
+      window: {},
+      Array,
+      String,
+      Promise,
+      setTimeout,
+      document: {
+        documentElement: {},
+        addEventListener: (type, fn, capture) => {
+          if (type === "yt-action" && capture) ytActionListeners.push(fn);
+        },
+        querySelector: (sel) => (sel === "ytmusic-popup-container" ? popupEl : null),
+      },
+      MutationObserver: class {
+        constructor(cb) {
+          observerCallback = cb;
+        }
+        observe() {}
+        disconnect() {
+          observerDisconnected = true;
+        }
+      },
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(SUPPRESS_LIKE_TOAST_INSTALLER, sandbox);
+
+    const dispatchYtAction = (actionName, args) => {
+      let stopped = false;
+      const detail = { actionName, args, returnValue: [] };
+      const ev = {
+        detail,
+        stopImmediatePropagation: () => {
+          stopped = true;
+        },
+      };
+      for (const fn of ytActionListeners) fn(ev);
+      return { stopped, returnValue: detail.returnValue };
+    };
+
+    const mountPopupLater = () => {
+      popupEl = makePopupEl();
+      observerCallback?.();
+      return popupEl;
+    };
+
+    return {
+      sandbox,
+      dispatchYtAction,
+      mountPopupLater,
+      getPopupEl: () => popupEl,
+      ensureCalls,
+      isObserverDisconnected: () => observerDisconnected,
+    };
+  }
+
+  // 1. Standard YouTube Music like toast (addToToastAction -> VLLM browseId) is intercepted on yt-action
+  const env = setupToastEnv();
+  assert.equal(env.sandbox.window.__ytmLikeToastPatch.suppressLikeSavedToast, true);
+  assert.equal(env.sandbox.window.__ytmLikeToastPatch.suppressUnlikeToast, true);
+  const r1 = env.dispatchYtAction("yt-add-to-toast-action", [
+    {
+      addToToastAction: {
+        item: {
+          notificationActionRenderer: {
+            responseText: { runs: [{ text: "已保存到赞过的音乐" }] },
+            actionButton: {
+              buttonRenderer: {
+                text: { runs: [{ text: "赞过的音乐" }] },
+                navigationEndpoint: { browseEndpoint: { browseId: "VLLM" } },
+              },
+            },
+          },
+        },
+      },
+    },
+  ]);
+  assert.equal(r1.stopped, true);
+  assert.equal(r1.returnValue.length, 1);
+
+  // 1b. Unlike toasts (zh-CN/zh-TW/en/ja plain text or action renderer with undo likeEndpoint) are also intercepted
+  const unlikePopups = [
+    {
+      notificationTextRenderer: {
+        successResponseText: { runs: [{ text: "已从赞过的音乐中移除" }] },
+      },
+    },
+    {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "已从“赞过的音乐”中移除" }] },
+      },
+    },
+    {
+      notificationTextRenderer: {
+        successResponseText: { simpleText: "Removed from liked music" },
+      },
+    },
+    {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "Removed" }] },
+        actionButton: {
+          buttonRenderer: {
+            serviceEndpoint: { likeEndpoint: { status: "LIKE", target: { videoId: "abc" } } },
+          },
+        },
+      },
+    },
+  ];
+  for (const popup of unlikePopups) {
+    const resUnlikeEv = env.dispatchYtAction("yt-add-to-toast-action", [
+      { addToToastAction: { item: popup } },
+    ]);
+    assert.equal(resUnlikeEv.stopped, true, `Unlike toast should be suppressed: ${JSON.stringify(popup)}`);
+    const resUnlikeDirect = await env.getPopupEl().inst.ensurePopup_({ popupType: "TOAST", popup });
+    assert.equal(resUnlikeDirect, null);
+  }
+
+  // 2. Liked music toast with URL metadata (/playlist?list=LM) or English text fallback on yt-open-popup-action
+  const r2 = env.dispatchYtAction("yt-open-popup-action", [
+    {
+      openPopupAction: {
+        popupType: "TOAST",
+        popup: {
+          notificationActionRenderer: {
+            responseText: { simpleText: "Saved to liked music" },
+            actionButton: {
+              buttonRenderer: {
+                navigationEndpoint: {
+                  commandMetadata: { webCommandMetadata: { url: "/playlist?list=LM" } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  ]);
+  assert.equal(r2.stopped, true);
+
+  // 3. Direct Gu.triggerAction path bypassing DOM yt-action -> caught by ytmusic-popup-container.inst.ensurePopup_
+  const directLike = await env.getPopupEl().inst.ensurePopup_({
+    popupType: "TOAST",
+    popup: {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "Saved to liked music" }] },
+        actionButton: {
+          buttonViewModel: {
+            onTap: { innertubeCommand: { browseEndpoint: { browseId: "FEmusic_liked_videos" } } },
+          },
+        },
+      },
+    },
+  });
+  assert.equal(directLike, null, "Direct popup-container ensurePopup_ should suppress liked-music toast");
+  assert.equal(env.ensureCalls.length, 0);
+
+  // 4. Unrelated toasts (custom playlist, queue, remove-from-liked, downloaded, you-there) must NOT be suppressed
+  const allowedPopups = [
+    {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "已保存到 我的歌单" }] },
+        actionButton: {
+          buttonRenderer: {
+            navigationEndpoint: {
+              browseEndpoint: { browseId: "VLPL1234567890" },
+              commandMetadata: { webCommandMetadata: { url: "/playlist?list=PL1234567890" } },
+            },
+          },
+        },
+      },
+    },
+    {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "已下载" }] },
+        actionButton: {
+          buttonRenderer: {
+            navigationEndpoint: { browseEndpoint: { browseId: "FEmusic_offline" } },
+          },
+        },
+      },
+    },
+    {
+      notificationTextRenderer: {
+        successResponseText: { runs: [{ text: "已从 我的歌单 中移除" }] },
+      },
+    },
+    {
+      notificationTextRenderer: {
+        successResponseText: { runs: [{ text: "已添加到队列" }] },
+      },
+    },
+    {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "你还在听吗？" }] },
+      },
+    },
+  ];
+  for (const popup of allowedPopups) {
+    const resEv = env.dispatchYtAction("yt-add-to-toast-action", [{ addToToastAction: { item: popup } }]);
+    assert.equal(resEv.stopped, false, `Non-like toast should pass through: ${JSON.stringify(popup)}`);
+    const resDirect = await env.getPopupEl().inst.ensurePopup_({ popupType: "TOAST", popup });
+    assert.ok(resDirect && resDirect.popup, "Non-like toast should reach original ensurePopup_");
+  }
+  assert.equal(env.ensureCalls.length, allowedPopups.length);
+
+  // 5. Late-mounted ytmusic-popup-container gets wrapped via MutationObserver and disconnects observer cleanly
+  const lateEnv = setupToastEnv({ mountPopupLate: true });
+  assert.equal(lateEnv.isObserverDisconnected(), false);
+  const latePopup = lateEnv.mountPopupLater();
+  assert.equal(lateEnv.isObserverDisconnected(), true);
+  const lateRes = await latePopup.inst.ensurePopup_({
+    popupType: "TOAST",
+    popup: {
+      notificationActionRenderer: {
+        responseText: { runs: [{ text: "已保存到赞过的音乐" }] },
+      },
+    },
+  });
+  assert.equal(lateRes, null);
+  assert.equal(lateEnv.ensureCalls.length, 0);
+
+  console.log("[PASS] 点赞与取消点赞提示条双层拦截（不误伤其他提示）单测通过");
+}
+
 function testProviderScoringForAudioAndVideo() {
   const pickWinner = (mediaType, lyricsMap) => {
     const sandbox = {
@@ -1049,6 +1296,7 @@ testProviderScoringForAudioAndVideo();
 await testYtmDirectBrowseAndFallback();
 await testLrcLibNativeScriptAndAltTitleRescue();
 await testSingleClickPreviousButton();
+await testSuppressLikeSavedToast();
 await testTranslationBatchAndResilience();
 testAsarPatchOnTempCopy();
 console.log("ALL TESTS PASSED");
