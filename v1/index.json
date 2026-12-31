@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-30T14:00:34.637Z",
+  "updatedAt": "2026-12-31T03:03:43.550Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -425,6 +425,60 @@
       "detectedLanguage": "ja",
       "lineCount": 41,
       "updatedAt": "2026-12-30T13:59:47.471Z"
+    },
+    "c0bM0dR197s": {
+      "title": "Calling After Me",
+      "artist": "Wallows",
+      "lyricsHash": "994abe9be1cf61f4",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 25,
+      "updatedAt": "2026-12-31T02:19:40.969Z"
+    },
+    "GPMKHEAcnds": {
+      "title": "Meant 4 Me",
+      "artist": "Greg Shilling",
+      "lyricsHash": "4d426b32810c21a0",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 35,
+      "updatedAt": "2026-12-31T02:34:45.103Z"
+    },
+    "_pwPm_VHWHU": {
+      "title": "Honeypie",
+      "artist": "JAWNY",
+      "lyricsHash": "40250fc73131a891",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 15,
+      "updatedAt": "2026-12-31T02:40:10.298Z"
+    },
+    "8tMKanAqkbc": {
+      "title": "Sit Next to Me",
+      "artist": "Foster The People",
+      "lyricsHash": "1e2b20e248bb633b",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 37,
+      "updatedAt": "2026-12-31T02:40:12.393Z"
+    },
+    "GcUH-NTqkMg": {
+      "title": "Years Don't Lie",
+      "artist": "PREP",
+      "lyricsHash": "c8e665d50566d836",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 34,
+      "updatedAt": "2026-12-31T03:03:25.759Z"
+    },
+    "e-2aoz_Um10": {
+      "title": "Feel It Still",
+      "artist": "Portugal. The Man",
+      "lyricsHash": "446336d79ea7c2a7",
+      "provider": "YTMusic",
+      "detectedLanguage": "en",
+      "lineCount": 26,
+      "updatedAt": "2026-12-31T03:03:43.548Z"
     }
   },
   "hashes": {
@@ -715,6 +769,42 @@
       "artist": "Fujii Kaze",
       "videoId": "z8WaWyJDVjo",
       "updatedAt": "2026-12-30T13:59:47.471Z"
+    },
+    "994abe9be1cf61f4": {
+      "title": "Calling After Me",
+      "artist": "Wallows",
+      "videoId": "c0bM0dR197s",
+      "updatedAt": "2026-12-31T02:19:40.969Z"
+    },
+    "4d426b32810c21a0": {
+      "title": "Meant 4 Me",
+      "artist": "Greg Shilling",
+      "videoId": "GPMKHEAcnds",
+      "updatedAt": "2026-12-31T02:34:45.103Z"
+    },
+    "40250fc73131a891": {
+      "title": "Honeypie",
+      "artist": "JAWNY",
+      "videoId": "_pwPm_VHWHU",
+      "updatedAt": "2026-12-31T02:40:10.298Z"
+    },
+    "1e2b20e248bb633b": {
+      "title": "Sit Next to Me",
+      "artist": "Foster The People",
+      "videoId": "8tMKanAqkbc",
+      "updatedAt": "2026-12-31T02:40:12.393Z"
+    },
+    "c8e665d50566d836": {
+      "title": "Years Don't Lie",
+      "artist": "PREP",
+      "videoId": "GcUH-NTqkMg",
+      "updatedAt": "2026-12-31T03:03:25.759Z"
+    },
+    "446336d79ea7c2a7": {
+      "title": "Feel It Still",
+      "artist": "Portugal. The Man",
+      "videoId": "e-2aoz_Um10",
+      "updatedAt": "2026-12-31T03:03:43.548Z"
     }
   }
 }
