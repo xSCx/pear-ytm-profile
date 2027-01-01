@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2027-01-01T01:09:34.296Z",
+  "updatedAt": "2027-01-01T01:10:19.136Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -496,7 +496,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 19,
-      "updatedAt": "2027-01-01T01:08:47.039Z"
+      "updatedAt": "2027-01-01T01:08:28.791Z"
     },
     "Hy7GWPkrZv0": {
       "title": "忘れる前に",
@@ -505,7 +505,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "ja",
       "lineCount": 32,
-      "updatedAt": "2027-01-01T01:08:53.735Z"
+      "updatedAt": "2027-01-01T01:08:32.916Z"
     },
     "5UgXwgS4X8Q": {
       "title": "On and On",
@@ -514,7 +514,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 24,
-      "updatedAt": "2027-01-01T01:09:04.613Z"
+      "updatedAt": "2027-01-01T01:08:43.421Z"
     },
     "_G3MhNgaRns": {
       "title": "1901",
@@ -523,7 +523,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 18,
-      "updatedAt": "2027-01-01T01:09:06.936Z"
+      "updatedAt": "2027-01-01T01:08:47.058Z"
     },
     "Gj9AmXSWNg8": {
       "title": "<3 Song（合作音乐人：Winda Claudia）",
@@ -532,7 +532,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 29,
-      "updatedAt": "2027-01-01T01:09:19.083Z"
+      "updatedAt": "2027-01-01T01:08:59.623Z"
     },
     "Sk-oVcEL-OA": {
       "title": "Dancing with my phone",
@@ -541,7 +541,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 26,
-      "updatedAt": "2027-01-01T01:09:21.807Z"
+      "updatedAt": "2027-01-01T01:09:04.292Z"
     },
     "F8aBdhWhNNs": {
       "title": "Add Up My Love",
@@ -550,7 +550,7 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 27,
-      "updatedAt": "2027-01-01T01:09:33.506Z"
+      "updatedAt": "2027-01-01T01:09:15.404Z"
     },
     "eP2aJra_8Tw": {
       "title": "Wings",
@@ -559,7 +559,70 @@
       "provider": "LRCLib",
       "detectedLanguage": "en",
       "lineCount": 10,
-      "updatedAt": "2027-01-01T01:09:34.293Z"
+      "updatedAt": "2027-01-01T01:09:18.455Z"
+    },
+    "fUOoB1jJat4": {
+      "title": "ラビリンス",
+      "artist": "MONDO GROSSO",
+      "lyricsHash": "fdb2049b8f752326",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 23,
+      "updatedAt": "2027-01-01T01:09:32.081Z"
+    },
+    "YuEt55dl-is": {
+      "title": "スカイレストラン",
+      "artist": "Yuri Tanaka",
+      "lyricsHash": "aa5da8c882e503a6",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 16,
+      "updatedAt": "2027-01-01T01:09:39.653Z"
+    },
+    "lVzyujMdNgo": {
+      "title": "Singalongsong",
+      "artist": "方大同",
+      "lyricsHash": "17ab84b739e7dc27",
+      "provider": "LRCLib",
+      "detectedLanguage": "mixed",
+      "lineCount": 32,
+      "updatedAt": "2027-01-01T01:09:51.514Z"
+    },
+    "b0BeTk25RSU": {
+      "title": "202 feat. 泉まくら (New Mix)（合作音乐人：泉まくら）",
+      "artist": "Lovely Summer Chan",
+      "lyricsHash": "e9d07f6374955f22",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 26,
+      "updatedAt": "2027-01-01T01:09:53.190Z"
+    },
+    "JBzMFrAnyLg": {
+      "title": "神奇的糊涂魔药",
+      "artist": "林家谦",
+      "lyricsHash": "b548d75163b57272",
+      "provider": "LRCLib",
+      "detectedLanguage": "zh",
+      "lineCount": 30,
+      "updatedAt": "2027-01-01T01:10:03.221Z"
+    },
+    "w6I227NzVO8": {
+      "title": "Summer Spent",
+      "artist": "RICEWINE",
+      "lyricsHash": "7e64f925b2774323",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 13,
+      "updatedAt": "2027-01-01T01:10:08.736Z"
+    },
+    "N-yPHahu304": {
+      "title": "Lost in Paris（合作音乐人：GoldLink）",
+      "artist": "Tom Misch",
+      "lyricsHash": "96da96ff1680303a",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 23,
+      "updatedAt": "2027-01-01T01:10:19.135Z"
     }
   },
   "hashes": {
@@ -897,49 +960,91 @@
       "title": "Loving Is Easy（合作音乐人：Benny Sings）",
       "artist": "Rex Orange County",
       "videoId": "YE09kUi2q34",
-      "updatedAt": "2027-01-01T01:08:47.039Z"
+      "updatedAt": "2027-01-01T01:08:28.791Z"
     },
     "4d3d555c9eafd52c": {
       "title": "忘れる前に",
       "artist": "Vaundy",
       "videoId": "Hy7GWPkrZv0",
-      "updatedAt": "2027-01-01T01:08:53.735Z"
+      "updatedAt": "2027-01-01T01:08:32.916Z"
     },
     "70941415f6f2fd10": {
       "title": "On and On",
       "artist": "Prep",
       "videoId": "5UgXwgS4X8Q",
-      "updatedAt": "2027-01-01T01:09:04.613Z"
+      "updatedAt": "2027-01-01T01:08:43.421Z"
     },
     "819296f7ccb2db66": {
       "title": "1901",
       "artist": "Phoenix",
       "videoId": "_G3MhNgaRns",
-      "updatedAt": "2027-01-01T01:09:06.936Z"
+      "updatedAt": "2027-01-01T01:08:47.058Z"
     },
     "05eda78bb89e23e4": {
       "title": "<3 Song（合作音乐人：Winda Claudia）",
       "artist": "Delorians",
       "videoId": "Gj9AmXSWNg8",
-      "updatedAt": "2027-01-01T01:09:19.083Z"
+      "updatedAt": "2027-01-01T01:08:59.623Z"
     },
     "bf074321e8b02293": {
       "title": "Dancing with my phone",
       "artist": "HYBS",
       "videoId": "Sk-oVcEL-OA",
-      "updatedAt": "2027-01-01T01:09:21.807Z"
+      "updatedAt": "2027-01-01T01:09:04.292Z"
     },
     "5fc801b37d10f3fc": {
       "title": "Add Up My Love",
       "artist": "Clairo",
       "videoId": "F8aBdhWhNNs",
-      "updatedAt": "2027-01-01T01:09:33.506Z"
+      "updatedAt": "2027-01-01T01:09:15.404Z"
     },
     "e319b8001a4d7855": {
       "title": "Wings",
       "artist": "So!YoON! / Phum Viphurit",
       "videoId": "eP2aJra_8Tw",
-      "updatedAt": "2027-01-01T01:09:34.293Z"
+      "updatedAt": "2027-01-01T01:09:18.455Z"
+    },
+    "fdb2049b8f752326": {
+      "title": "ラビリンス",
+      "artist": "MONDO GROSSO",
+      "videoId": "fUOoB1jJat4",
+      "updatedAt": "2027-01-01T01:09:32.081Z"
+    },
+    "aa5da8c882e503a6": {
+      "title": "スカイレストラン",
+      "artist": "Yuri Tanaka",
+      "videoId": "YuEt55dl-is",
+      "updatedAt": "2027-01-01T01:09:39.653Z"
+    },
+    "17ab84b739e7dc27": {
+      "title": "Singalongsong",
+      "artist": "方大同",
+      "videoId": "lVzyujMdNgo",
+      "updatedAt": "2027-01-01T01:09:51.514Z"
+    },
+    "e9d07f6374955f22": {
+      "title": "202 feat. 泉まくら (New Mix)（合作音乐人：泉まくら）",
+      "artist": "Lovely Summer Chan",
+      "videoId": "b0BeTk25RSU",
+      "updatedAt": "2027-01-01T01:09:53.190Z"
+    },
+    "b548d75163b57272": {
+      "title": "神奇的糊涂魔药",
+      "artist": "林家谦",
+      "videoId": "JBzMFrAnyLg",
+      "updatedAt": "2027-01-01T01:10:03.221Z"
+    },
+    "7e64f925b2774323": {
+      "title": "Summer Spent",
+      "artist": "RICEWINE",
+      "videoId": "w6I227NzVO8",
+      "updatedAt": "2027-01-01T01:10:08.736Z"
+    },
+    "96da96ff1680303a": {
+      "title": "Lost in Paris（合作音乐人：GoldLink）",
+      "artist": "Tom Misch",
+      "videoId": "N-yPHahu304",
+      "updatedAt": "2027-01-01T01:10:19.135Z"
     }
   }
 }
