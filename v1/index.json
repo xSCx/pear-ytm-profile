@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updatedAt": "2026-12-31T03:04:08.805Z",
+  "updatedAt": "2027-01-01T01:09:18.456Z",
   "lang": "zh-CN",
   "songs": {
     "CnlMTBwsBHs": {
@@ -488,6 +488,78 @@
       "detectedLanguage": "en",
       "lineCount": 26,
       "updatedAt": "2026-12-31T03:04:08.800Z"
+    },
+    "YE09kUi2q34": {
+      "title": "Loving Is Easy（合作音乐人：Benny Sings）",
+      "artist": "Rex Orange County",
+      "lyricsHash": "a1288effb8d6c593",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 19,
+      "updatedAt": "2027-01-01T01:08:28.791Z"
+    },
+    "Hy7GWPkrZv0": {
+      "title": "忘れる前に",
+      "artist": "Vaundy",
+      "lyricsHash": "4d3d555c9eafd52c",
+      "provider": "LRCLib",
+      "detectedLanguage": "ja",
+      "lineCount": 32,
+      "updatedAt": "2027-01-01T01:08:32.916Z"
+    },
+    "5UgXwgS4X8Q": {
+      "title": "On and On",
+      "artist": "Prep",
+      "lyricsHash": "70941415f6f2fd10",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 24,
+      "updatedAt": "2027-01-01T01:08:43.421Z"
+    },
+    "_G3MhNgaRns": {
+      "title": "1901",
+      "artist": "Phoenix",
+      "lyricsHash": "819296f7ccb2db66",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 18,
+      "updatedAt": "2027-01-01T01:08:47.058Z"
+    },
+    "Gj9AmXSWNg8": {
+      "title": "<3 Song（合作音乐人：Winda Claudia）",
+      "artist": "Delorians",
+      "lyricsHash": "05eda78bb89e23e4",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 29,
+      "updatedAt": "2027-01-01T01:08:59.623Z"
+    },
+    "Sk-oVcEL-OA": {
+      "title": "Dancing with my phone",
+      "artist": "HYBS",
+      "lyricsHash": "bf074321e8b02293",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 26,
+      "updatedAt": "2027-01-01T01:09:04.292Z"
+    },
+    "F8aBdhWhNNs": {
+      "title": "Add Up My Love",
+      "artist": "Clairo",
+      "lyricsHash": "5fc801b37d10f3fc",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 27,
+      "updatedAt": "2027-01-01T01:09:15.404Z"
+    },
+    "eP2aJra_8Tw": {
+      "title": "Wings",
+      "artist": "So!YoON! / Phum Viphurit",
+      "lyricsHash": "e319b8001a4d7855",
+      "provider": "LRCLib",
+      "detectedLanguage": "en",
+      "lineCount": 10,
+      "updatedAt": "2027-01-01T01:09:18.455Z"
     }
   },
   "hashes": {
@@ -820,6 +892,54 @@
       "artist": "Portugal. The Man",
       "videoId": "e-2aoz_Um10",
       "updatedAt": "2026-12-31T03:04:08.800Z"
+    },
+    "a1288effb8d6c593": {
+      "title": "Loving Is Easy（合作音乐人：Benny Sings）",
+      "artist": "Rex Orange County",
+      "videoId": "YE09kUi2q34",
+      "updatedAt": "2027-01-01T01:08:28.791Z"
+    },
+    "4d3d555c9eafd52c": {
+      "title": "忘れる前に",
+      "artist": "Vaundy",
+      "videoId": "Hy7GWPkrZv0",
+      "updatedAt": "2027-01-01T01:08:32.916Z"
+    },
+    "70941415f6f2fd10": {
+      "title": "On and On",
+      "artist": "Prep",
+      "videoId": "5UgXwgS4X8Q",
+      "updatedAt": "2027-01-01T01:08:43.421Z"
+    },
+    "819296f7ccb2db66": {
+      "title": "1901",
+      "artist": "Phoenix",
+      "videoId": "_G3MhNgaRns",
+      "updatedAt": "2027-01-01T01:08:47.058Z"
+    },
+    "05eda78bb89e23e4": {
+      "title": "<3 Song（合作音乐人：Winda Claudia）",
+      "artist": "Delorians",
+      "videoId": "Gj9AmXSWNg8",
+      "updatedAt": "2027-01-01T01:08:59.623Z"
+    },
+    "bf074321e8b02293": {
+      "title": "Dancing with my phone",
+      "artist": "HYBS",
+      "videoId": "Sk-oVcEL-OA",
+      "updatedAt": "2027-01-01T01:09:04.292Z"
+    },
+    "5fc801b37d10f3fc": {
+      "title": "Add Up My Love",
+      "artist": "Clairo",
+      "videoId": "F8aBdhWhNNs",
+      "updatedAt": "2027-01-01T01:09:15.404Z"
+    },
+    "e319b8001a4d7855": {
+      "title": "Wings",
+      "artist": "So!YoON! / Phum Viphurit",
+      "videoId": "eP2aJra_8Tw",
+      "updatedAt": "2027-01-01T01:09:18.455Z"
     }
   }
 }
